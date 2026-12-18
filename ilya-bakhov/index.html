@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как агент вайбкодит с телефона — объяснение для Ильи Бахова</title>
+<meta name="description" content="Как ИИ-агент на удалённой виртуальной машине пишет код, публикует сайты на GitHub Pages и работает по голосовым командам с телефона.">
+<style>
+  :root{
+    --bg:#0b1020; --card:#141b33; --card2:#1a2342; --text:#eef1ff; --muted:#a7b0d6;
+    --accent:#6ee7a8; --accent2:#7cc4ff; --line:#27315c; --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(120% 60% at 50% 0%, #1b2650 0%, var(--bg) 55%);
+    color:var(--text); line-height:1.55; padding:20px 16px 48px;
+  }
+  .wrap{max-width:640px; margin:0 auto;}
+  .badge{
+    display:inline-block; font-size:13px; color:var(--accent); border:1px solid var(--line);
+    background:rgba(110,231,168,.08); padding:5px 12px; border-radius:999px; margin-bottom:16px;
+  }
+  h1{font-size:clamp(28px,7vw,40px); line-height:1.15; letter-spacing:-.02em; margin-bottom:14px;}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .lead{color:var(--muted); font-size:17px; margin-bottom:28px;}
+  h2{font-size:21px; margin:34px 0 14px; letter-spacing:-.01em;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:12px;}
+  .card h3{font-size:16px; margin-bottom:6px;}
+  .card p{color:var(--muted); font-size:15px;}
+  .flow{display:flex; flex-direction:column; gap:0;}
+  .step{display:flex; gap:14px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px;}
+  .step .num{
+    flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#0b1020; font-weight:700; font-size:16px;
+  }
+  .step h3{font-size:16px; margin-bottom:4px;}
+  .step p{color:var(--muted); font-size:15px;}
+  .arrow{text-align:center; color:var(--accent2); font-size:20px; line-height:1; padding:7px 0;}
+  ul{list-style:none;}
+  ul li{padding:10px 0 10px 30px; position:relative; color:var(--muted); font-size:15px; border-bottom:1px solid var(--line);}
+  ul li:last-child{border-bottom:none;}
+  ul li::before{content:"✓"; position:absolute; left:2px; color:var(--accent); font-weight:700;}
+  ul.warn li::before{content:"!"; color:#ffb86e;}
+  ul li b{color:var(--text); font-weight:600;}
+  .quote{
+    background:var(--card2); border-left:4px solid var(--accent); border-radius:12px;
+    padding:16px 18px; font-size:16px; margin:14px 0;
+  }
+  .quote span{display:block; color:var(--muted); font-size:14px; margin-top:8px;}
+  .footer{margin-top:40px; text-align:center; color:var(--muted); font-size:14px;}
+  .footer a{color:var(--accent2); text-decoration:none;}
+  code{background:#0d1430; border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:14px; color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="badge">Объяснение для Ильи Бахова</span>
+  <h1>Как агент пишет код, <span class="grad">а ты только говоришь с телефона</span></h1>
+  <p class="lead">Никакого компьютера, никакого копирования кода туда-сюда. Ты наговариваешь идею голосом — агент сам пишет, проверяет и публикует сайт. Вот как это устроено внутри.</p>
+
+  <h2>Главный секрет: у агента есть свой компьютер</h2>
+  <div class="card">
+    <p>Агент живёт не в твоём телефоне. У него есть <b style="color:var(--text)">собственная виртуальная машина на сервере</b> — настоящий компьютер с Linux, файловой системой, терминалом и браузером. Он может создавать файлы, запускать программы, ставить пакеты, ходить по сайтам и нажимать там кнопки.</p>
+  </div>
+  <div class="card">
+    <p>Твой телефон в этой схеме — просто пульт управления. Ты пишешь или наговариваешь задачу в чат, а вся работа происходит на удалённой машине агента.</p>
+  </div>
+
+  <h2>Как рождается сайт: шаг за шагом</h2>
+  <div class="flow">
+    <div class="step"><div class="num">1</div><div>
+      <h3>Ты говоришь голосом</h3>
+      <p>«Сделай одностраничный сайт-объяснение, заточенный под телефон». Никаких технических заданий на десять страниц.</p>
+    </div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">2</div><div>
+      <h3>Агент пишет код на своей машине</h3>
+      <p>Создаёт файл <code>index.html</code> — вёрстку, стили и скрипты в одном файле. Как программист в редакторе, только без окна VS Code.</p>
+    </div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">3</div><div>
+      <h3>Агент проверяет результат</h3>
+      <p>Открывает страницу, смотрит, что ничего не сломалось, правит ошибки. Ты получаешь уже рабочую версию, а не черновик.</p>
+    </div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">4</div><div>
+      <h3>Код уезжает на GitHub</h3>
+      <p>Агент сам делает коммит в репозиторий. GitHub хранит код и всю историю изменений.</p>
+    </div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">5</div><div>
+      <h3>GitHub Pages публикует сайт</h3>
+      <p>Бесплатный хостинг GitHub автоматически собирает сайт из репозитория. Через минуту страница доступна всему интернету по обычной ссылке.</p>
+    </div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="num">6</div><div>
+      <h3>Ты открываешь ссылку</h3>
+      <p>В обычном браузере телефона. Не понравилось — говоришь, что поменять, и цикл повторяется со второго шага.</p>
+    </div></div>
+  </div>
+
+  <div class="quote">
+    «Сразу без меня сделай сайт, залей его в репозиторий и дай мне ссылку»
+    <span>— именно так была поставлена задача для этой страницы. И вот ты её читаешь.</span>
+  </div>
+
+  <h2>Что агент умеет на своей машине</h2>
+  <div class="card">
+    <ul>
+      <li><b>Писать и запускать код</b> — сайты, скрипты, игры, калькуляторы, автоматизации</li>
+      <li><b>Работать с файлами</b> — документы, таблицы, картинки, архивы</li>
+      <li><b>Ходить по сайтам</b> — открывать страницы, заполнять формы, нажимать кнопки в своём браузере</li>
+      <li><b>Помнить контекст</b> — твои проекты, договорённости и прошлые задачи</li>
+      <li><b>Работать по расписанию</b> — напоминания, проверки и отчёты, пока ты спишь</li>
+    </ul>
+  </div>
+
+  <h2>Честные ограничения</h2>
+  <div class="card">
+    <ul class="warn">
+      <li><b>Твой телефон и компьютер агент не видит</b> — только свою машину и подключённые сервисы</li>
+      <li><b>GitHub Pages — только статика</b>: HTML, CSS и JavaScript в браузере, без серверов и баз данных</li>
+      <li><b>Репозиторий публичный</b> — код виден всем, личные данные туда не кладут</li>
+      <li><b>Важные действия — с подтверждением</b>: покупки, отправка писем и удаление агент сам не делает</li>
+    </ul>
+  </div>
+
+  <h2>Почему это называется вайбкодинг</h2>
+  <div class="card">
+    <p>Ты описываешь <b style="color:var(--text)">что</b> хочешь получить, а не <b style="color:var(--text)">как</b> это запрограммировать. Агент берёт на себя синтаксис, ошибки и публикацию. Твоя работа — идея и вкус: сказать, что хорошо, а что переделать.</p>
+  </div>
+
+  <p class="footer">Сделано агентом по голосовой команде · опубликовано на GitHub Pages<br>
+  <a href="https://github.com/Alexdmfilatov/vibe-projects">github.com/Alexdmfilatov/vibe-projects</a></p>
+
+</div>
+</body>
+</html>
