@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мира разбрасывает — Мама собирает</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7e6,#ffe9f3);color:#3a2b4f;min-height:100dvh;overflow:hidden}
+  .screen{display:none;min-height:100dvh;flex-direction:column;padding:20px 16px}
+  .screen.active{display:flex}
+  h1{font-size:clamp(28px,8vw,42px);line-height:1.12;text-align:center;margin:8vh 0 12px}
+  .sub{text-align:center;color:#7a6a94;font-size:17px;margin-bottom:34px}
+  .role-btn{display:block;width:100%;max-width:420px;margin:0 auto 16px;border:none;border-radius:24px;padding:26px 20px;font-size:26px;font-weight:800;cursor:pointer;color:#fff;box-shadow:0 10px 24px rgba(58,43,79,.18);transition:transform .1s}
+  .role-btn:active{transform:scale(.97)}
+  .role-btn small{display:block;font-size:15px;font-weight:500;opacity:.92;margin-top:6px}
+  .btn-mira{background:linear-gradient(135deg,#ff7eb6,#ff9a5a)}
+  .btn-mama{background:linear-gradient(135deg,#5ab0ff,#7c6cff)}
+  .hint{text-align:center;color:#9a8ab5;font-size:14px;margin-top:10px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(58,43,79,.10);white-space:nowrap}
+  .pill.score{color:#e04f8a}
+  .pill.time{margin-left:auto;color:#5a4a7a}
+  .status{text-align:center;font-size:15px;color:#7a6a94;min-height:22px;margin-bottom:10px;font-weight:600}
+  #field{position:relative;flex:1;background:rgba(255,255,255,.65);border:3px dashed #f3c6dd;border-radius:26px;overflow:hidden;touch-action:manipulation}
+  .toy{position:absolute;font-size:52px;line-height:1;transform:translate(-50%,-50%);cursor:pointer;user-select:none;animation:pop .35s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 6px 8px rgba(58,43,79,.25));padding:6px}
+  @keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(-40deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+  .toy.collected{animation:fly .45s ease-in forwards;pointer-events:none}
+  @keyframes fly{to{transform:translate(-50%,-220%) scale(.2) rotate(40deg);opacity:0}}
+  .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#b7a6cf;font-size:19px;font-weight:700;padding:24px;pointer-events:none}
+  .controls{display:flex;gap:12px;margin-top:14px}
+  .big-btn{flex:1;border:none;border-radius:20px;padding:18px;font-size:19px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(58,43,79,.18)}
+  .big-btn:active{transform:scale(.97)}
+  .big-btn:disabled{opacity:.45}
+  .btn-throw{background:linear-gradient(135deg,#ff7eb6,#ff9a5a)}
+  .btn-start{background:linear-gradient(135deg,#43c98a,#2ea8c9)}
+  .btn-reset{background:#fff;color:#7a6a94;flex:0 0 64px;font-size:22px}
+  .mess{height:14px;background:#fff;border-radius:999px;overflow:hidden;margin-top:12px;box-shadow:inset 0 2px 6px rgba(58,43,79,.12)}
+  .mess-fill{height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#ff7eb6,#e04f8a);border-radius:999px;transition:width .3s}
+  .mess-label{display:flex;justify-content:space-between;font-size:13px;color:#9a8ab5;margin-top:6px;font-weight:600}
+  .overlay{position:fixed;inset:0;background:rgba(58,43,79,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .overlay.active{display:flex}
+  .modal{background:#fff;border-radius:28px;padding:32px 24px;text-align:center;max-width:420px;width:100%}
+  .modal .emoji{font-size:64px;margin-bottom:10px}
+  .modal h2{font-size:28px;margin-bottom:10px}
+  .modal p{color:#7a6a94;font-size:17px;margin-bottom:22px}
+</style>
+</head>
+<body>
+
+<section id="choose" class="screen active">
+  <h1>🧸 Мира разбрасывает —<br>Мама собирает</h1>
+  <p class="sub">Одна игра на двух телефонах.<br>Кто ты?</p>
+  <button class="role-btn btn-mira" onclick="pickRole('mira')">👧 Я Мира<small>разбрасываю игрушки по комнате</small></button>
+  <button class="role-btn btn-mama" onclick="pickRole('mama')">👩 Я Мама<small>собираю игрушки, пока не поздно</small></button>
+  <p class="hint">Откройте эту же ссылку на втором телефоне и выберите другую роль.</p>
+</section>
+
+<section id="game" class="screen">
+  <header>
+    <span class="pill" id="rolePill">👧 Мира</span>
+    <span class="pill score">⭐ <span id="score">0</span></span>
+    <span class="pill time">⏱ <span id="timer">60</span></span>
+  </header>
+  <div class="status" id="status">Подключаемся…</div>
+  <div id="field"><div class="empty" id="empty">Комната пока чистая ✨</div></div>
+  <div class="mess"><div class="mess-fill" id="messFill"></div></div>
+  <div class="mess-label"><span>🧹 Чисто</span><span>Бардак: <span id="messCount">0</span>/12</span><span>🌪 Ураган</span></div>
+  <div class="controls">
+    <button class="big-btn btn-start" id="mainBtn" onclick="mainAction()">▶️ Начать игру</button>
+    <button class="big-btn btn-reset" onclick="resetGame()" title="Сброс">↺</button>
+  </div>
+</section>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="emoji" id="endEmoji">🏆</div>
+    <h2 id="endTitle">Игра окончена</h2>
+    <p id="endText"></p>
+    <button class="big-btn btn-start" style="width:100%" onclick="closeOverlay();startGame()">🔁 Играть ещё раз</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const TOPIC = 'alexdmfilatov/mira-mama-game-7f3k9';
+let mqttClient = null;
+const TOYS = ['🧸','🚗','⚽','🪀','🧩','🎈','🦄','🚀','🍩','🎸','🛴','🧁'];
+const GAME_SECONDS = 60, MESS_LIMIT = 12;
+let role = null, toys = new Map(), collected = new Set(), score = 0;
+let playing = false, endsAt = 0, lastThrow = 0, seen = new Set(), presence = {};
+const $ = id => document.getElementById(id);
+const field = $('field');
+
+function pickRole(r){
+  role = r;
+  $('choose').classList.remove('active');
+  $('game').classList.add('active');
+  $('rolePill').textContent = role === 'mira' ? '👧 Мира' : '👩 Мама';
+  updateMainBtn();
+  connect();
+  setInterval(()=>send({type:'presence', role}), 4000);
+  send({type:'presence', role});
+  send({type:'sync-request', role});
+}
+
+function connect(){
+  mqttClient = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+    clientId: 'mira-mama-' + Math.random().toString(36).slice(2, 10),
+    reconnectPeriod: 2000
+  });
+  mqttClient.on('connect', () => {
+    mqttClient.subscribe(TOPIC);
+    setStatus(defaultStatus());
+    send({type:'presence', role});
+    send({type:'sync-request', role});
+  });
+  mqttClient.on('reconnect', () => setStatus('📡 Связь пропала, переподключаемся…'));
+  mqttClient.on('message', (topic, payload) => {
+    try{ handle(JSON.parse(payload.toString())); }catch(_){}
+  });
+}
+
+function send(obj){
+  obj.id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  obj.from = role;
+  seen.add(obj.id);
+  if(mqttClient && mqttClient.connected) mqttClient.publish(TOPIC, JSON.stringify(obj));
+  return obj;
+}
+
+function handle(m){
+  if(!m || seen.has(m.id)) return;
+  seen.add(m.id);
+  if(m.type === 'presence'){ presence[m.role] = Date.now(); setStatus(defaultStatus()); }
+  if(m.type === 'sync-request' && m.from !== role){
+    send({type:'sync-state', toys:[...toys.values()], collected:[...collected], score, playing, endsAt});
+  }
+  if(m.type === 'sync-state' && !playing && toys.size === 0){
+    m.toys.forEach(t => addToy(t, false));
+    collected = new Set(m.collected); score = m.score || 0;
+    playing = !!m.playing; endsAt = m.endsAt || 0;
+    collected.forEach(id => removeToyEl(id));
+    refresh();
+  }
+  if(m.type === 'start'){ beginRound(m.endsAt); }
+  if(m.type === 'throw'){ addToy(m.toy, true); refresh(); }
+  if(m.type === 'collect'){ applyCollect(m.toyId); }
+  if(m.type === 'reset'){ clearAll(); }
+}
+
+function defaultStatus(){
+  const other = role === 'mira' ? 'mama' : 'mira';
+  const online = presence[other] && Date.now() - presence[other] < 10000;
+  if(playing) return role === 'mira' ? '🎯 Тапай по комнате — игрушки летят!' : '🧹 Тапай по игрушкам, чтобы собрать!';
+  return online ? '✅ Второй игрок на связи! Жмите «Начать игру»' : '⏳ Ждём второго игрока на другом телефоне…';
+}
+function setStatus(t){ $('status').textContent = t; }
+
+function mainAction(){
+  if(!playing) startGame();
+  else if(role === 'mira') throwToy();
+}
+function updateMainBtn(){
+  const b = $('mainBtn');
+  if(!playing){ b.textContent = '▶️ Начать игру'; b.className = 'big-btn btn-start'; }
+  else if(role === 'mira'){ b.textContent = '🧸 Бросить игрушку!'; b.className = 'big-btn btn-throw'; }
+  else { b.textContent = '🧹 Собирай игрушки тапами!'; b.className = 'big-btn btn-start'; }
+}
+
+function startGame(){
+  const end = Date.now() + GAME_SECONDS * 1000;
+  send({type:'start', endsAt:end});
+  beginRound(end);
+}
+function beginRound(end){
+  clearAll();
+  playing = true; endsAt = end;
+  updateMainBtn(); setStatus(defaultStatus()); refresh();
+}
+function resetGame(){ send({type:'reset'}); clearAll(); }
+function clearAll(){
+  toys.clear(); collected.clear(); score = 0; playing = false; endsAt = 0;
+  field.querySelectorAll('.toy').forEach(el => el.remove());
+  closeOverlay(); updateMainBtn(); setStatus(defaultStatus()); refresh();
+}
+
+field.addEventListener('pointerdown', e => {
+  if(role !== 'mira' || !playing) return;
+  if(e.target.classList.contains('toy')) return;
+  const r = field.getBoundingClientRect();
+  throwToy((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+});
+
+function throwToy(x, y){
+  const now = Date.now();
+  if(now - lastThrow < 700) return;
+  lastThrow = now;
+  const toy = {
+    id: Math.random().toString(36).slice(2) + now.toString(36),
+    x: x !== undefined ? Math.min(92, Math.max(8, x)) : 10 + Math.random() * 80,
+    y: y !== undefined ? Math.min(90, Math.max(10, y)) : 12 + Math.random() * 76,
+    emoji: TOYS[Math.floor(Math.random() * TOYS.length)],
+    rot: Math.round(Math.random() * 50 - 25)
+  };
+  send({type:'throw', toy});
+  addToy(toy, true); refresh();
+}
+
+function addToy(toy, animate){
+  if(toys.has(toy.id)) return;
+  toys.set(toy.id, toy);
+  const el = document.createElement('div');
+  el.className = 'toy'; el.id = 'toy-' + toy.id; el.textContent = toy.emoji;
+  el.style.left = toy.x + '%'; el.style.top = toy.y + '%';
+  el.style.rotate = toy.rot + 'deg';
+  if(!animate) el.style.animation = 'none';
+  el.addEventListener('pointerdown', ev => {
+    ev.stopPropagation();
+    if(role !== 'mama' || !playing || collected.has(toy.id)) return;
+    send({type:'collect', toyId: toy.id});
+    applyCollect(toy.id);
+  });
+  field.appendChild(el);
+}
+function removeToyEl(id){ const el = $('toy-' + id); if(el) el.remove(); }
+function applyCollect(id){
+  if(collected.has(id) || !toys.has(id)) return;
+  collected.add(id); score++;
+  const el = $('toy-' + id);
+  if(el){ el.classList.add('collected'); setTimeout(() => el.remove(), 460); }
+  refresh();
+}
+
+function messCount(){ return [...toys.keys()].filter(id => !collected.has(id)).length; }
+function refresh(){
+  $('score').textContent = score;
+  const m = messCount();
+  $('messCount').textContent = m;
+  $('messFill').style.width = Math.min(100, m / MESS_LIMIT * 100) + '%';
+  $('empty').style.display = m === 0 ? 'flex' : 'none';
+  $('empty').textContent = playing
+    ? (role === 'mira' ? 'Тапай сюда — будет весело! 🎉' : 'Чисто! Но Мира уже что-то задумала… 👀')
+    : 'Комната пока чистая ✨';
+  if(playing && m >= MESS_LIMIT) endGame('mira');
+}
+
+setInterval(() => {
+  if(!playing){ $('timer').textContent = GAME_SECONDS; return; }
+  const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+  $('timer').textContent = left;
+  if(left <= 0) endGame(messCount() === 0 ? 'mama' : 'time');
+}, 250);
+
+function endGame(winner){
+  if(!playing) return;
+  playing = false;
+  updateMainBtn();
+  const m = messCount();
+  if(winner === 'mira'){
+    $('endEmoji').textContent = '🌪️';
+    $('endTitle').textContent = 'Ураган Мира победил!';
+    $('endText').textContent = 'Комната утонула в игрушках: ' + m + ' штук. Мама успела собрать ' + score + '.';
+  } else if(winner === 'mama'){
+    $('endEmoji').textContent = '🏆';
+    $('endTitle').textContent = 'Мама — чемпион чистоты!';
+    $('endText').textContent = 'Все игрушки собраны: ' + score + ' штук, комната сияет ✨';
+  } else {
+    $('endEmoji').textContent = score >= m ? '👩🏆' : '👧🎉';
+    $('endTitle').textContent = score >= m ? 'Мама справилась лучше!' : 'Мира оказалась быстрее!';
+    $('endText').textContent = 'Собрано игрушек: ' + score + '. Осталось в комнате: ' + m + '.';
+  }
+  $('overlay').classList.add('active');
+  setStatus(defaultStatus());
+}
+function closeOverlay(){ $('overlay').classList.remove('active'); }
+</script>
+</body>
+</html>
