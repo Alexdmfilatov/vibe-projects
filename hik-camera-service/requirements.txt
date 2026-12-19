@@ -1,0 +1,5 @@
+aiohttp>=3.14.1
+av>=17.1.0
+cryptography>=42.0.0
+pillow>=11.0.0
+hikconnect @ git+https://github.com/tomasbedrich/hikconnect.git

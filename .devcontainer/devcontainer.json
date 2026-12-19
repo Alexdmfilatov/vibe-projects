@@ -1,0 +1,1 @@
+{"forwardPorts":[8765],"image":"mcr.microsoft.com/devcontainers/python:3.12","name":"hik-camera-service","portsAttributes":{"8765":{"label":"Hik camera service","protocol":"http"}},"postCreateCommand":"pip install -r hik-camera-service/requirements.txt"}
