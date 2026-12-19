@@ -3,182 +3,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Дом — панель</title>
+<title>Дом</title>
 <style>
+  :root {
+    --bg: #0a0b0d;
+    --panel: #121317;
+    --panel-2: #17191f;
+    --line: rgba(255,255,255,.08);
+    --text: #f5f3ee;
+    --muted: #9a978f;
+    --faint: #63615c;
+    --amber: #e8b25c;
+    --amber-soft: rgba(232,178,92,.14);
+    --green: #7fb069;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow: hidden; }
   body {
-    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     background:
-      radial-gradient(1100px 600px at 85% -10%, rgba(88,101,242,.28), transparent 60%),
-      radial-gradient(900px 550px at -10% 110%, rgba(14,165,183,.20), transparent 60%),
-      linear-gradient(165deg, #0b0e17 0%, #111625 55%, #151a2e 100%);
-    color: #f4f6fc; display: flex; flex-direction: column;
-    height: 100dvh; padding: max(14px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom));
+      radial-gradient(900px 500px at 90% -20%, rgba(232,178,92,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    height: 100dvh;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: max(16px, env(safe-area-inset-top)) clamp(16px, 3vw, 34px) max(14px, env(safe-area-inset-bottom));
   }
-  /* ---------- top bar ---------- */
-  header { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 auto; }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: #34d399; box-shadow: 0 0 14px #34d399; flex: 0 0 auto; }
-  .brand .home { font-size: 17px; font-weight: 650; letter-spacing: .2px; white-space: nowrap; }
-  .brand .sub { color: #8f99b8; font-size: 13px; white-space: nowrap; }
-  nav { display: flex; gap: 6px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); padding: 5px; border-radius: 99px; }
-  nav button { border: none; background: transparent; color: #a7b0ca; font: inherit; font-size: 14.5px; font-weight: 600; padding: 8px 16px; border-radius: 99px; cursor: pointer; transition: all .25s; white-space: nowrap; }
-  nav button.active { background: rgba(255,255,255,.13); color: #fff; }
-  .topright { display: flex; align-items: center; gap: 18px; text-align: right; }
-  .weather { color: #c6cde4; font-size: 16px; font-weight: 600; white-space: nowrap; }
-  .weather span { color: #8f99b8; font-weight: 500; }
-  .clock { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
-  .date { color: #8f99b8; font-size: 12.5px; margin-top: 3px; text-transform: capitalize; white-space: nowrap; }
-  /* ---------- pager ---------- */
-  .pager {
-    flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden;
-    scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 14px;
-  }
+  svg { display: block; }
+  .ic { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* header */
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .clock { font-size: clamp(34px, 6vh, 54px); font-weight: 250; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .date { color: var(--muted); font-size: 13.5px; margin-top: 6px; text-transform: capitalize; letter-spacing: .2px; }
+  nav { display: flex; gap: 2px; }
+  nav button { border: none; background: transparent; color: var(--faint); font: inherit; font-size: 14px; font-weight: 550; letter-spacing: .4px; padding: 9px 15px; border-radius: 99px; cursor: pointer; transition: all .25s; white-space: nowrap; }
+  nav button.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .weather { text-align: right; }
+  .weather .t { font-size: clamp(24px, 4.4vh, 36px); font-weight: 300; line-height: 1; }
+  .weather .d { color: var(--muted); font-size: 13px; margin-top: 6px; white-space: nowrap; }
+
+  /* pager */
+  .pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
   .pager::-webkit-scrollbar { display: none; }
-  .page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 2px; overflow: hidden; }
-  .dots { flex: 0 0 auto; display: flex; justify-content: center; gap: 7px; padding-top: 12px; }
-  .dots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.22); transition: all .3s; cursor: pointer; }
-  .dots i.active { width: 24px; background: #fff; }
-  /* ---------- cards & tiles ---------- */
-  .card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09); border-radius: 24px; padding: 18px; }
-  .card h2 { font-size: 12.5px; font-weight: 700; color: #8f99b8; text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 14px; }
-  .tile { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 16px; cursor: pointer; user-select: none; transition: all .25s; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
-  .tile:active { transform: scale(.97); }
-  .tile .icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: rgba(255,255,255,.08); }
-  .tile .name { font-weight: 650; font-size: 17px; margin-top: 12px; }
-  .tile .state { color: #8f99b8; font-size: 13.5px; margin-top: 2px; }
-  .tile.on { background: linear-gradient(150deg, rgba(255,196,64,.30), rgba(255,140,66,.14)); border-color: rgba(255,196,64,.5); }
-  .tile.on .icon { background: rgba(255,196,64,.35); }
-  .tile.on .state { color: #ffd98a; }
-  /* page 1: home */
-  .home-grid { height: 100%; display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
-  .hello { display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(155deg, rgba(88,101,242,.34), rgba(14,165,183,.16)); border-color: rgba(140,150,255,.35); }
-  .hello .greet { font-size: clamp(30px, 4.6vw, 52px); font-weight: 750; line-height: 1.08; letter-spacing: -.5px; }
-  .hello .summary { color: #c9d2ee; font-size: clamp(15px, 2vw, 19px); line-height: 1.5; margin-top: 12px; }
-  .hello .from { color: #9aa7d4; font-size: 12.5px; text-transform: uppercase; letter-spacing: 1.6px; font-weight: 700; margin-bottom: 10px; }
-  .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
-  .scene { border: none; border-radius: 18px; padding: 16px; text-align: left; font: inherit; color: #fff; cursor: pointer; transition: transform .15s; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.14); }
-  .scene:active { transform: scale(.97); }
-  .scene b { display: block; font-size: 16.5px; }
-  .scene span { color: rgba(255,255,255,.72); font-size: 13px; }
-  .home-right { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; min-height: 0; }
-  .mini-rooms { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; height: calc(100% - 34px); }
-  .mini-rooms .tile { padding: 13px; }
-  .mini-rooms .tile .icon { width: 36px; height: 36px; font-size: 18px; border-radius: 11px; }
-  .mini-rooms .tile .name { font-size: 15px; margin-top: 9px; }
-  .vac-mini { display: flex; align-items: center; gap: 16px; height: calc(100% - 34px); }
-  .vac-mini .ring { width: 92px; height: 92px; flex: 0 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 42px; background: conic-gradient(#4cc9f0 0 100%, rgba(255,255,255,.1) 100%); position: relative; }
-  .vac-mini .ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #171c2e; }
-  .vac-mini .ring span { position: relative; z-index: 1; }
-  .vac-mini b { font-size: 19px; display: block; }
-  .vac-mini p { color: #8f99b8; font-size: 14.5px; margin-top: 4px; line-height: 1.45; }
-  /* page 2: rooms */
-  .rooms-grid { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; }
-  /* page 3: vacuum */
-  .vac-grid { height: 100%; display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
-  .vac-main { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
-  .vac-main .ring { width: clamp(150px, 26vh, 220px); height: clamp(150px, 26vh, 220px); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 84px; background: conic-gradient(#4cc9f0 0 var(--p,100%), rgba(255,255,255,.09) var(--p,100%)); position: relative; transition: background .4s; }
-  .vac-main .ring::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #141927; }
-  .vac-main .ring span { position: relative; z-index: 1; }
-  .vac-main b { font-size: 23px; }
-  .vac-main p { color: #8f99b8; font-size: 15.5px; }
-  .vac-rooms { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 12px; height: calc(100% - 34px); }
-  .vac-room { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: #f4f6fc; border-radius: 18px; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 9px; }
+  .page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; min-height: 0; padding: 18px 1px 4px; overflow: hidden; }
+  .dots { display: flex; justify-content: center; gap: 7px; padding-top: 14px; }
+  .dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.18); transition: all .3s; cursor: pointer; }
+  .dots i.active { width: 22px; background: var(--amber); }
+
+  .label { font-size: 11px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: clamp(14px, 2.4vh, 22px); min-height: 0; }
+
+  /* home page */
+  .home { height: 100%; display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
+  .hero { display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    background: linear-gradient(160deg, #1c1a15 0%, #121317 62%); }
+  .hero .greet { font-size: clamp(30px, 5.6vh, 50px); font-weight: 300; letter-spacing: -.5px; line-height: 1.12; }
+  .hero .summary { color: var(--muted); font-size: clamp(14.5px, 2.2vh, 17.5px); line-height: 1.55; margin-top: 12px; max-width: 42ch; }
+  .hero .summary b { color: var(--text); font-weight: 600; }
+  .scenes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .scene { border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--text); border-radius: 16px;
+    padding: 14px 8px 12px; font: inherit; cursor: pointer; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .scene .ic { color: var(--amber); }
+  .scene b { font-size: 13.5px; font-weight: 600; }
+  .scene:active { transform: scale(.96); background: var(--amber-soft); }
+  .home-right { display: grid; grid-template-rows: 1.25fr 1fr; gap: 16px; min-height: 0; }
+
+  .rooms-mini { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 10px; height: calc(100% - 30px); }
+  .room { border: 1px solid var(--line); background: var(--panel-2); border-radius: 16px; padding: 13px 14px; cursor: pointer;
+    user-select: none; transition: all .25s; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+  .room:active { transform: scale(.97); }
+  .room .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .room .ic { color: var(--faint); transition: color .25s; }
+  .room .pill { width: 34px; height: 20px; border-radius: 99px; background: rgba(255,255,255,.12); position: relative; transition: background .25s; flex: 0 0 auto; }
+  .room .pill::after { content: ""; position: absolute; top: 2.5px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #d8d5cc; transition: all .25s; }
+  .room .name { font-weight: 600; font-size: 15px; margin-top: 10px; }
+  .room .state { color: var(--faint); font-size: 12.5px; margin-top: 2px; }
+  .room.on { background: linear-gradient(160deg, rgba(232,178,92,.16), rgba(232,178,92,.05)); border-color: rgba(232,178,92,.4); }
+  .room.on .ic { color: var(--amber); }
+  .room.on .pill { background: var(--amber); }
+  .room.on .pill::after { left: 16px; background: #1a1408; }
+  .room.on .state { color: var(--amber); }
+
+  .vac-mini { display: flex; align-items: center; gap: 20px; height: calc(100% - 30px); }
+  .ring { --p: 100%; width: clamp(76px, 13vh, 108px); height: clamp(76px, 13vh, 108px); flex: 0 0 auto; border-radius: 50%;
+    background: conic-gradient(var(--amber) 0 var(--p), rgba(255,255,255,.08) var(--p)); position: relative; transition: background .4s; }
+  .ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--panel); }
+  .ring .core { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; }
+  .ring .core b { font-size: 19px; font-weight: 650; }
+  .ring .core span { color: var(--faint); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; }
+  .vac-mini h3 { font-size: 18px; font-weight: 620; }
+  .vac-mini p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 5px; }
+
+  /* rooms page */
+  .rooms-big { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; }
+  .rooms-big .room { padding: clamp(16px, 3vh, 26px); border-radius: 22px; }
+  .rooms-big .room .ic { width: 30px; height: 30px; }
+  .rooms-big .room .name { font-size: clamp(18px, 3vh, 24px); font-weight: 550; }
+  .rooms-big .room .state { font-size: 14px; }
+
+  /* vacuum page */
+  .vac { height: 100%; display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  .vac-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  .vac-main .ring { width: clamp(160px, 32vh, 240px); height: clamp(160px, 32vh, 240px); }
+  .vac-main .ring .core b { font-size: 34px; font-weight: 300; }
+  .vac-main h3 { font-size: 22px; font-weight: 550; }
+  .vac-main p { color: var(--muted); font-size: 15px; margin-top: -8px; }
+  .vac-rooms { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 11px; height: calc(100% - 30px); }
+  .vac-room { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 16px; font: inherit;
+    font-size: 16px; font-weight: 580; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .vac-room .ic { width: 19px; height: 19px; color: var(--muted); }
   .vac-room:active { transform: scale(.97); }
-  .vac-room.active { background: #4361ee; border-color: #4361ee; }
-  .vac-room.stop { color: #ff9a9a; border-color: rgba(255,90,90,.45); }
-  .vac-room.all { background: linear-gradient(145deg, rgba(76,201,240,.30), rgba(67,97,238,.30)); border-color: rgba(76,201,240,.5); }
-  /* page 4: cameras */
-  .cams-grid { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
-  .cam { border-radius: 22px; overflow: hidden; position: relative; cursor: pointer; border: 1px solid rgba(255,255,255,.1); }
-  .cam .view { position: absolute; inset: 0; }
-  .cam:nth-child(1) .view { background: linear-gradient(150deg, #2b4a3e, #122019 75%); }
-  .cam:nth-child(2) .view { background: linear-gradient(150deg, #3e3a5c, #17142a 75%); }
-  .cam:nth-child(3) .view { background: linear-gradient(150deg, #5c4633, #241a10 75%); }
-  .cam:nth-child(4) .view { background: linear-gradient(150deg, #33505c, #10202a 75%); }
-  .cam .emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(44px, 9vh, 76px); opacity: .45; }
-  .cam .label { position: absolute; left: 16px; bottom: 14px; font-size: 16.5px; font-weight: 650; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
-  .cam .live { position: absolute; right: 16px; top: 14px; font-size: 11.5px; font-weight: 800; color: #ff6b6b; letter-spacing: 1.4px; }
-  .cam .live::before { content: "● "; animation: blink 1.6s infinite; }
-  @keyframes blink { 50% { opacity: .2; } }
-  /* page 5: day */
-  .day-grid { height: 100%; display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
-  .day-list { display: flex; flex-direction: column; gap: 4px; }
-  .day-item { display: flex; gap: 16px; padding: 13px 4px; border-bottom: 1px solid rgba(255,255,255,.07); align-items: baseline; }
+  .vac-room.active { background: var(--amber); border-color: var(--amber); color: #1a1408; }
+  .vac-room.active .ic { color: #1a1408; }
+  .vac-room.stop { color: #d98a7e; }
+  .vac-room.all { border-color: rgba(232,178,92,.45); color: var(--amber); }
+  .vac-room.all .ic { color: var(--amber); }
+
+  /* cameras */
+  .cams { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
+  .cam { border-radius: 22px; overflow: hidden; position: relative; cursor: pointer; border: 1px solid var(--line); background: var(--panel); }
+  .cam .view { position: absolute; inset: 0; opacity: .85; }
+  .cam:nth-child(1) .view { background: linear-gradient(155deg, #24352c, #0e1511 75%); }
+  .cam:nth-child(2) .view { background: linear-gradient(155deg, #2e2a3d, #131118 75%); }
+  .cam:nth-child(3) .view { background: linear-gradient(155deg, #3d3021, #171208 75%); }
+  .cam:nth-child(4) .view { background: linear-gradient(155deg, #22333d, #0d1418 75%); }
+  .cam .ic { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; color: rgba(255,255,255,.35); }
+  .cam .label { position: absolute; left: 18px; bottom: 16px; font-size: 16px; font-weight: 620; }
+  .cam .sub { position: absolute; left: 18px; bottom: 38px; color: rgba(255,255,255,.55); font-size: 12.5px; }
+  .cam .live { position: absolute; right: 18px; top: 16px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.8px; color: #e06c5b; }
+  .cam .live::before { content: "● "; animation: blink 1.8s infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+
+  /* day page */
+  .day { height: 100%; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .day-item { display: flex; gap: 18px; padding: clamp(10px, 1.9vh, 16px) 2px; border-bottom: 1px solid var(--line); align-items: baseline; }
   .day-item:last-child { border-bottom: none; }
-  .day-item time { color: #8f99b8; font-weight: 700; font-variant-numeric: tabular-nums; flex: 0 0 52px; }
-  .day-item div b { display: block; font-size: 16.5px; }
-  .day-item div span { color: #8f99b8; font-size: 13.5px; }
-  .big-info { font-size: clamp(19px, 2.7vw, 27px); line-height: 1.5; font-weight: 550; }
-  .big-info .from { color: #8f99b8; font-size: 12.5px; text-transform: uppercase; letter-spacing: 1.6px; font-weight: 700; margin-bottom: 14px; }
-  /* toast */
-  .toast {
-    position: fixed; left: 50%; bottom: 34px; z-index: 20; max-width: 92vw; text-align: center;
-    background: rgba(18,22,38,.96); border: 1px solid rgba(255,255,255,.18); color: #fff;
-    padding: 13px 24px; border-radius: 99px; font-size: 16px; font-weight: 550;
-    opacity: 0; visibility: hidden; transform: translate(-50%, 24px);
+  .day-item time { color: var(--amber); font-weight: 650; font-variant-numeric: tabular-nums; flex: 0 0 54px; font-size: 15px; }
+  .day-item b { display: block; font-size: 16.5px; font-weight: 600; }
+  .day-item span { color: var(--muted); font-size: 13.5px; }
+  .note { font-size: clamp(19px, 3.4vh, 28px); font-weight: 350; line-height: 1.5; }
+  .note b { font-weight: 620; }
+
+  .toast { position: fixed; left: 50%; bottom: 40px; z-index: 20; max-width: 92vw; text-align: center;
+    background: rgba(24,25,30,.97); border: 1px solid rgba(255,255,255,.16); color: var(--text);
+    padding: 13px 26px; border-radius: 99px; font-size: 15.5px; font-weight: 550;
+    opacity: 0; visibility: hidden; transform: translate(-50%, 18px);
     transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
-    pointer-events: none; box-shadow: 0 14px 40px rgba(0,0,0,.45);
-  }
+    pointer-events: none; box-shadow: 0 18px 44px rgba(0,0,0,.55); }
   .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .3s ease, transform .3s ease; }
-  @media (max-width: 760px) {
+
+  @media (max-width: 820px) {
     nav { display: none; }
-    .weather { display: none; }
-    .home-grid, .vac-grid, .day-grid { grid-template-columns: 1fr; }
-    .rooms-grid { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
-    .brand .sub { display: none; }
+    .weather .d { display: none; }
+    .home, .vac, .day { grid-template-columns: 1fr; }
+    .home { grid-template-rows: auto 1fr; }
+    .hero .summary { display: none; }
+    .hero .greet { font-size: 27px; }
+    .scenes { grid-template-columns: repeat(4, 1fr); }
+    .scene { padding: 10px 4px 9px; }
+    .scene b { font-size: 12px; }
+    .home-right { grid-template-rows: 1.5fr 1fr; gap: 12px; }
+    .rooms-big { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
+    .vac { grid-template-rows: auto 1fr; }
+    .vac-main { flex-direction: row; text-align: left; padding: 14px 18px; }
+    .vac-main .ring { width: 84px; height: 84px; }
+    .vac-main .ring .core b { font-size: 19px; }
+    .day { grid-template-rows: 1.2fr 1fr; }
+    .note { font-size: 18px; }
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">
-    <div class="dot"></div>
-    <div>
-      <div class="home">Дом</div>
-      <div class="sub">всё спокойно</div>
-    </div>
+  <div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date"></div>
   </div>
   <nav id="nav"></nav>
-  <div class="topright">
-    <div class="weather">🌙 14° <span>· завтра 21° ☀️</span></div>
-    <div>
-      <div class="clock" id="clock">--:--</div>
-      <div class="date" id="date"></div>
-    </div>
+  <div class="weather">
+    <div class="t">14°</div>
+    <div class="d">ясно · завтра 21° и солнце</div>
   </div>
 </header>
 
 <main class="pager" id="pager">
-  <!-- 1 · Дом -->
   <section class="page">
-    <div class="home-grid">
-      <div class="card hello">
+    <div class="home">
+      <div class="card hero">
         <div>
-          <div class="from">✨ От Muse</div>
+          <div class="label">От Muse</div>
           <div class="greet" id="greet">Доброй ночи</div>
-          <div class="summary">Свет горит в гостиной, кухне и коридоре. Dreame заряжен и ждёт. Дома всё спокойно.</div>
+          <div class="summary">Свет горит в <b>гостиной, кухне и коридоре</b>. Dreame заряжен и ждёт на базе. Дома всё спокойно.</div>
         </div>
-        <div class="scenes">
-          <button class="scene" data-scene="morning"><b>🌅 Утро</b><span>свет и бодрость</span></button>
-          <button class="scene" data-scene="movie"><b>🍿 Кино</b><span>приглушить всё</span></button>
-          <button class="scene" data-scene="away"><b>🚪 Я ухожу</b><span>выключить дом</span></button>
-          <button class="scene" data-scene="night"><b>🌙 Ночь</b><span>дом спит</span></button>
-        </div>
+        <div class="scenes" id="scenes"></div>
       </div>
       <div class="home-right">
         <div class="card">
-          <h2>💡 Свет</h2>
-          <div class="mini-rooms" id="miniRooms"></div>
+          <div class="label">Свет</div>
+          <div class="rooms-mini" id="miniRooms"></div>
         </div>
         <div class="card">
-          <h2>🧹 Dreame</h2>
+          <div class="label">Dreame</div>
           <div class="vac-mini">
-            <div class="ring"><span>🤖</span></div>
+            <div class="ring" id="miniRing"><div class="core"><b id="miniPct">100%</b><span>батарея</span></div></div>
             <div>
-              <b id="vacMiniTitle">На базе, заряжен</b>
-              <p id="vacMiniSub">Смахни вправо на экран пылесоса, чтобы отправить убирать по комнатам.</p>
+              <h3 id="vacMiniTitle">На базе, заряжен</h3>
+              <p id="vacMiniSub">Смахни к экрану пылесоса, чтобы отправить убирать по комнатам.</p>
             </div>
           </div>
         </div>
@@ -186,48 +217,40 @@
     </div>
   </section>
 
-  <!-- 2 · Комнаты -->
-  <section class="page">
-    <div class="rooms-grid" id="roomsGrid"></div>
-  </section>
+  <section class="page"><div class="rooms-big" id="roomsGrid"></div></section>
 
-  <!-- 3 · Пылесос -->
   <section class="page">
-    <div class="vac-grid">
+    <div class="vac">
       <div class="card vac-main">
-        <div class="ring" id="vacRing"><span>🤖</span></div>
-        <b id="vacTitle">На базе, заряжен</b>
-        <p id="vacSub">Батарея 100% · контейнер пуст</p>
+        <div class="ring" id="vacRing"><div class="core"><b id="vacPct">100%</b><span>батарея</span></div></div>
+        <div>
+          <h3 id="vacTitle">На базе, заряжен</h3>
+          <p id="vacSub">Контейнер пуст · фильтр в порядке</p>
+        </div>
       </div>
       <div class="card">
-        <h2>🧹 Убрать комнату</h2>
+        <div class="label">Убрать комнату</div>
         <div class="vac-rooms" id="vacRooms"></div>
       </div>
     </div>
   </section>
 
-  <!-- 4 · Камеры -->
-  <section class="page">
-    <div class="cams-grid" id="camsGrid"></div>
-  </section>
+  <section class="page"><div class="cams" id="camsGrid"></div></section>
 
-  <!-- 5 · День -->
   <section class="page">
-    <div class="day-grid">
+    <div class="day">
       <div class="card">
-        <h2>🗓️ Сегодня и завтра</h2>
-        <div class="day-list">
+        <div class="label">Ближайшее</div>
+        <div>
           <div class="day-item"><time>07:43</time><div><b>Написать в Arkia в WhatsApp</b><span>подтверждение багажа Миры</span></div></div>
           <div class="day-item"><time>17:10</time><div><b>Напоминание про Airbnb</b><span>бесплатная отмена до 23 декабря, 14:00</span></div></div>
           <div class="day-item"><time>19:00</time><div><b>Ночная смена</b><span>до 07:00</span></div></div>
-          <div class="day-item"><time>28.12</time><div><b>✈️ Тбилиси</b><span>вылет 18:15, терминал 1</span></div></div>
+          <div class="day-item"><time>28.12</time><div><b>Тбилиси</b><span>вылет 18:15, терминал 1</span></div></div>
         </div>
       </div>
       <div class="card">
-        <div class="big-info">
-          <div class="from">✨ От Muse</div>
-          Здесь я буду выводить ответы на твои вопросы, погоду, напоминания и всё важное. Спроси меня с телефона — ответ появится на этой стене.
-        </div>
+        <div class="label">От Muse</div>
+        <div class="note">Здесь я буду выводить <b>ответы, погоду и напоминания</b>. Спроси меня с телефона — ответ появится на этой стене.</div>
       </div>
     </div>
   </section>
@@ -237,6 +260,23 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>',
+  door: '<path d="M5 21V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1" fill="currentColor"/>',
+  sofa: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M5 20v1M19 20v1"/>',
+  kitchen: '<path d="M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10"/><path d="M18 3c-2 0-3 3-3 6 0 2 1 3 3 3v9M18 3v18"/>',
+  bed: '<path d="M3 18v-8M3 14h18v4M3 16h18"/><circle cx="7.5" cy="11.5" r="1.8"/><path d="M21 14v-2a2 2 0 0 0-2-2H11v4"/>',
+  bear: '<circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="12" cy="12" r="6.5"/><circle cx="9.8" cy="11" r=".6" fill="currentColor"/><circle cx="14.2" cy="11" r=".6" fill="currentColor"/><path d="M10.5 15c.9.7 2.1.7 3 0"/>',
+  bath: '<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 21l-1 1M17 21l1 1"/>',
+  hall: '<path d="M4 21h16M6 21V8l6-5 6 5v13"/><path d="M10 21v-6h4v6"/>',
+  home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  cam: '<rect x="3" y="7" width="13" height="11" rx="3"/><path d="M16 11l5-3v9l-5-3"/>',
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+
 const pages = ["Дом", "Комнаты", "Пылесос", "Камеры", "День"];
 const pager = document.getElementById("pager");
 const nav = document.getElementById("nav");
@@ -255,18 +295,18 @@ pager.addEventListener("scroll", () => requestAnimationFrame(syncNav), { passive
 syncNav();
 
 const roomsData = [
-  { name: "Гостиная", icon: "🛋️", on: true, temp: "23°" },
-  { name: "Кухня", icon: "🍳", on: true, temp: "24°" },
-  { name: "Спальня", icon: "🛏️", on: false, temp: "21°" },
-  { name: "Детская", icon: "🧸", on: false, temp: "22°" },
-  { name: "Ванная", icon: "🛁", on: false, temp: "25°" },
-  { name: "Коридор", icon: "🚪", on: true, temp: "22°" },
+  { name: "Гостиная", icon: "sofa", on: true, temp: "23°" },
+  { name: "Кухня", icon: "kitchen", on: true, temp: "24°" },
+  { name: "Спальня", icon: "bed", on: false, temp: "21°" },
+  { name: "Детская", icon: "bear", on: false, temp: "22°" },
+  { name: "Ванная", icon: "bath", on: false, temp: "25°" },
+  { name: "Коридор", icon: "hall", on: true, temp: "22°" },
 ];
 function roomTile(r, i, withTemp) {
-  return `<div class="tile ${r.on ? "on" : ""}" data-room="${i}">
-    <div class="icon">${r.icon}</div>
+  return `<div class="room ${r.on ? "on" : ""}" data-room="${i}">
+    <div class="top">${icon(r.icon)}<div class="pill"></div></div>
     <div><div class="name">${r.name}</div>
-    <div class="state">${r.on ? "Свет включён" : "Выключено"}${withTemp ? " · " + r.temp : ""}</div></div>
+    <div class="state">${r.on ? "Включено" : "Выключено"}${withTemp ? " · " + r.temp : ""}</div></div>
   </div>`;
 }
 function renderRooms() {
@@ -276,27 +316,40 @@ function renderRooms() {
     const r = roomsData[+el.dataset.room];
     r.on = !r.on;
     renderRooms();
-    toast(`${r.icon} ${r.name}: свет ${r.on ? "включён" : "выключен"}`);
+    toast(`${r.name}: свет ${r.on ? "включён" : "выключен"}`);
   });
 }
 renderRooms();
 
+const sceneDefs = [
+  { id: "morning", icon: "sun", name: "Утро" },
+  { id: "movie", icon: "film", name: "Кино" },
+  { id: "away", icon: "door", name: "Ухожу" },
+  { id: "night", icon: "moon", name: "Ночь" },
+];
+document.getElementById("scenes").innerHTML = sceneDefs.map(s =>
+  `<button class="scene" data-scene="${s.id}">${icon(s.icon)}<b>${s.name}</b></button>`).join("");
 const scenes = {
-  morning: () => { roomsData.forEach(r => r.on = ["Кухня","Ванная","Коридор"].includes(r.name)); return "🌅 Доброе утро! Свет на кухне и в ванной включён"; },
-  movie:   () => { roomsData.forEach(r => r.on = r.name === "Гостиная"); return "🍿 Режим кино: свет только в гостиной"; },
-  away:    () => { roomsData.forEach(r => r.on = false); return "🚪 Всё выключено. Хорошего дня!"; },
-  night:   () => { roomsData.forEach(r => r.on = false); return "🌙 Спокойной ночи. Дом спит"; },
+  morning: () => { roomsData.forEach(r => r.on = ["Кухня","Ванная","Коридор"].includes(r.name)); return "Доброе утро. Свет на кухне и в ванной включён"; },
+  movie:   () => { roomsData.forEach(r => r.on = r.name === "Гостиная"); return "Режим кино: свет только в гостиной"; },
+  away:    () => { roomsData.forEach(r => r.on = false); return "Всё выключено. Хорошего дня"; },
+  night:   () => { roomsData.forEach(r => r.on = false); return "Спокойной ночи. Дом спит"; },
 };
 document.querySelectorAll(".scene").forEach(btn => btn.onclick = () => {
   toast(scenes[btn.dataset.scene]());
   renderRooms();
 });
 
-const vacRooms = ["🍳 Кухня", "🛋️ Гостиная", "🧸 Детская", "🛏️ Спальня", "🚪 Коридор", "🛁 Ванная"];
+const vacRooms = [
+  { name: "Кухня", icon: "kitchen" }, { name: "Гостиная", icon: "sofa" },
+  { name: "Детская", icon: "bear" }, { name: "Спальня", icon: "bed" },
+  { name: "Коридор", icon: "hall" }, { name: "Ванная", icon: "bath" },
+];
 const vacEl = document.getElementById("vacRooms");
-vacEl.innerHTML = vacRooms.map(r => `<button class="vac-room" data-room="${r}">${r}</button>`).join("")
-  + `<button class="vac-room all" data-room="🏠 Вся квартира">🏠 Вся квартира</button>`
-  + `<button class="vac-room stop" id="vacStop">⏹ На базу</button>`;
+vacEl.innerHTML = vacRooms.map(r =>
+  `<button class="vac-room" data-room="${r.name}">${icon(r.icon)}${r.name}</button>`).join("")
+  + `<button class="vac-room all" data-room="Вся квартира">${icon("home")}Вся квартира</button>`
+  + `<button class="vac-room stop" id="vacStop">${icon("stop")}На базу</button>`;
 let vacTimer = null;
 vacEl.querySelectorAll("[data-room]").forEach(btn => btn.onclick = () => startVac(btn));
 document.getElementById("vacStop").onclick = stopVac;
@@ -306,22 +359,26 @@ function setVac(title, sub, pct) {
   document.getElementById("vacSub").textContent = sub;
   document.getElementById("vacMiniTitle").textContent = title;
   document.getElementById("vacMiniSub").textContent = sub;
+  const batt = 100 - Math.round(pct / 4);
+  document.getElementById("vacPct").textContent = batt + "%";
+  document.getElementById("miniPct").textContent = batt + "%";
   document.getElementById("vacRing").style.setProperty("--p", pct + "%");
+  document.getElementById("miniRing").style.setProperty("--p", pct + "%");
 }
 function startVac(btn) {
   clearInterval(vacTimer);
   vacEl.querySelectorAll(".vac-room").forEach(c => c.classList.remove("active"));
   btn.classList.add("active");
-  const room = btn.dataset.room.replace(/^\S+\s/, "");
+  const room = btn.dataset.room;
   let p = 0;
-  toast(`🧹 Dreame поехал убирать: ${room.toLowerCase()}`);
+  toast(`Dreame поехал убирать: ${room.toLowerCase()}`);
   vacTimer = setInterval(() => {
     p = Math.min(100, p + 2);
-    setVac(`Убирает: ${room.toLowerCase()}`, `Готово ${p}% · батарея ${100 - Math.round(p / 4)}%`, p);
+    setVac(`Убирает: ${room.toLowerCase()}`, `Готово ${p}%`, p);
     if (p >= 100) {
       clearInterval(vacTimer);
       vacEl.querySelectorAll(".vac-room").forEach(c => c.classList.remove("active"));
-      setVac("Уборка закончена ✨", "Возвращается на базу", 100);
+      setVac("Уборка закончена", "Возвращается на базу", 100);
     }
   }, 220);
 }
@@ -329,21 +386,21 @@ function stopVac() {
   clearInterval(vacTimer);
   vacEl.querySelectorAll(".vac-room").forEach(c => c.classList.remove("active"));
   setVac("Возвращается на базу", "Батарея 96%", 100);
-  toast("🤖 Dreame возвращается на базу");
+  toast("Dreame возвращается на базу");
 }
 
 const camsData = [
-  { name: "Входная дверь", icon: "🚪" },
-  { name: "Детская", icon: "🧸" },
-  { name: "Дача", icon: "🏡" },
-  { name: "Парковка", icon: "🚗" },
+  { name: "Входная дверь", sub: "Hikvision · движение 12 мин назад" },
+  { name: "Детская", sub: "Hikvision · тихо" },
+  { name: "Дача", sub: "Ivideon · онлайн" },
+  { name: "Парковка", sub: "Hikvision · машина на месте" },
 ];
 document.getElementById("camsGrid").innerHTML = camsData.map(c =>
-  `<div class="cam" data-name="${c.name}"><div class="view"></div>
-     <div class="emoji">${c.icon}</div><div class="live">LIVE</div>
+  `<div class="cam" data-name="${c.name}"><div class="view"></div>${icon("cam")}
+     <div class="live">LIVE</div><div class="sub">${c.sub}</div>
      <div class="label">${c.name}</div></div>`).join("");
 document.querySelectorAll(".cam").forEach(el => el.onclick = () =>
-  toast(`📹 ${el.dataset.name}: здесь будет живое видео с камеры`));
+  toast(`${el.dataset.name}: здесь будет живое видео с камеры`));
 
 let toastTimer;
 function toast(msg) {
@@ -367,8 +424,7 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 
-// Автообновление: панель сама проверяет новую версию и тихо перезагружается.
-const VERSION = "2";
+const VERSION = "3";
 setInterval(async () => {
   try {
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
