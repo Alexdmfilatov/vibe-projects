@@ -133,6 +133,11 @@
   .cam .sub { position: absolute; left: 18px; bottom: 38px; color: rgba(255,255,255,.55); font-size: 12.5px; }
   .cam .live { position: absolute; right: 18px; top: 16px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.8px; color: #e06c5b; }
   .cam .live::before { content: "● "; animation: blink 1.8s infinite; }
+  .cam.offline .view { background: #050607; }
+  .cam.offline .live { color: rgba(255,255,255,.42); }
+  .cam.offline .live::before { animation: none; }
+  .cam .novideo { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.58);
+    font-size: clamp(17px, 2.6vh, 24px); font-weight: 750; letter-spacing: 2.5px; }
   @keyframes blink { 50% { opacity: .15; } }
 
   /* day page */
@@ -390,17 +395,19 @@ function stopVac() {
 }
 
 const camsData = [
-  { name: "Входная дверь", sub: "Hikvision · движение 12 мин назад" },
-  { name: "Детская", sub: "Hikvision · тихо" },
-  { name: "Дача", sub: "Ivideon · онлайн" },
-  { name: "Парковка", sub: "Hikvision · машина на месте" },
+  { name: "Camera 01", sub: "Дача · нет сигнала", badge: "NO VIDEO", offline: true },
+  { name: "Camera 02", sub: "Дача · поток ожидает подключения", badge: "READY" },
+  { name: "Camera 03", sub: "Дача · поток ожидает подключения", badge: "READY" },
+  { name: "Camera 04", sub: "Дача · поток ожидает подключения", badge: "READY" },
 ];
 document.getElementById("camsGrid").innerHTML = camsData.map(c =>
-  `<div class="cam" data-name="${c.name}"><div class="view"></div>${icon("cam")}
-     <div class="live">LIVE</div><div class="sub">${c.sub}</div>
+  `<div class="cam${c.offline ? " offline" : ""}" data-name="${c.name}"><div class="view"></div>${c.offline ? `<div class="novideo">NO VIDEO</div>` : icon("cam")}
+     <div class="live">${c.badge}</div><div class="sub">${c.sub}</div>
      <div class="label">${c.name}</div></div>`).join("");
 document.querySelectorAll(".cam").forEach(el => el.onclick = () =>
-  toast(`${el.dataset.name}: здесь будет живое видео с камеры`));
+  toast(el.dataset.name === "Camera 01"
+    ? "Camera 01: регистратор не получает сигнал"
+    : `${el.dataset.name}: экран готов, осталось подключить поток`));
 
 let toastTimer;
 function toast(msg) {
@@ -424,7 +431,7 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 
-const VERSION = "3";
+const VERSION = "4";
 setInterval(async () => {
   try {
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
