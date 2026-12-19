@@ -124,6 +124,9 @@
   .cams { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
   .cam { border-radius: 22px; overflow: hidden; position: relative; cursor: pointer; border: 1px solid var(--line); background: var(--panel); }
   .cam .view { position: absolute; inset: 0; opacity: .85; }
+  .cam img.stream { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .cam.streaming img.stream { display: block; }
+  .cam.streaming .ic { display: none; }
   .cam:nth-child(1) .view { background: linear-gradient(155deg, #24352c, #0e1511 75%); }
   .cam:nth-child(2) .view { background: linear-gradient(155deg, #2e2a3d, #131118 75%); }
   .cam:nth-child(3) .view { background: linear-gradient(155deg, #3d3021, #171208 75%); }
@@ -395,19 +398,58 @@ function stopVac() {
 }
 
 const camsData = [
-  { name: "Camera 01", sub: "Дача · нет сигнала", badge: "NO VIDEO", offline: true },
-  { name: "Camera 02", sub: "Дача · поток ожидает подключения", badge: "READY" },
-  { name: "Camera 03", sub: "Дача · поток ожидает подключения", badge: "READY" },
-  { name: "Camera 04", sub: "Дача · поток ожидает подключения", badge: "READY" },
+  { name: "Camera 01", channel: 1, sub: "Дача · нет сигнала", badge: "NO VIDEO", offline: true },
+  { name: "Camera 02", channel: 2, sub: "Дача · сервис камер не подключён", badge: "READY" },
+  { name: "Camera 03", channel: 3, sub: "Дача · сервис камер не подключён", badge: "READY" },
+  { name: "Camera 04", channel: 4, sub: "Дача · сервис камер не подключён", badge: "READY" },
 ];
 document.getElementById("camsGrid").innerHTML = camsData.map(c =>
-  `<div class="cam${c.offline ? " offline" : ""}" data-name="${c.name}"><div class="view"></div>${c.offline ? `<div class="novideo">NO VIDEO</div>` : icon("cam")}
+  `<div class="cam${c.offline ? " offline" : ""}" data-name="${c.name}" data-channel="${c.channel}"><div class="view"></div><img class="stream" alt="">
+     ${c.offline ? `<div class="novideo">NO VIDEO</div>` : icon("cam")}
      <div class="live">${c.badge}</div><div class="sub">${c.sub}</div>
      <div class="label">${c.name}</div></div>`).join("");
 document.querySelectorAll(".cam").forEach(el => el.onclick = () =>
   toast(el.dataset.name === "Camera 01"
     ? "Camera 01: регистратор не получает сигнал"
-    : `${el.dataset.name}: экран готов, осталось подключить поток`));
+    : `${el.dataset.name}: ${el.querySelector(".sub").textContent}`));
+
+// Прямое подключение к закрытому сервису камер (без Home Assistant).
+// Адрес задаётся один раз: ?camera_api=https://...&camera_token=...
+// и запоминается на планшете. Пароль Hik-Connect сюда не попадает.
+const camParams = new URLSearchParams(location.search);
+if (camParams.get("camera_api")) localStorage.setItem("camera_api", camParams.get("camera_api"));
+if (camParams.get("camera_token")) localStorage.setItem("camera_token", camParams.get("camera_token"));
+const CAMERA_API = (localStorage.getItem("camera_api") || "").replace(/\/$/, "");
+const CAMERA_TOKEN = localStorage.getItem("camera_token") || "";
+async function connectCameras() {
+  if (!CAMERA_API) return;
+  const q = CAMERA_TOKEN ? `?token=${encodeURIComponent(CAMERA_TOKEN)}` : "";
+  try {
+    const res = await fetch(`${CAMERA_API}/api/status${q}`, { cache: "no-store" });
+    const st = await res.json();
+    document.querySelectorAll(".cam").forEach(el => {
+      const ch = +el.dataset.channel;
+      if (ch === 1) return;
+      const sub = el.querySelector(".sub"), badge = el.querySelector(".live");
+      if (!st.connected) {
+        sub.textContent = "Дача · сервис не вошёл в Hik-Connect";
+        badge.textContent = "ERROR";
+        return;
+      }
+      sub.textContent = "Дача · живой поток";
+      badge.textContent = "LIVE";
+      const img = el.querySelector("img.stream");
+      img.onload = () => el.classList.add("streaming");
+      img.onerror = () => { el.classList.remove("streaming"); badge.textContent = "RETRY"; };
+      img.src = `${CAMERA_API}/api/cameras/${ch}/mjpeg${q}`;
+    });
+  } catch (e) {
+    document.querySelectorAll(".cam .sub").forEach((sub, i) => {
+      if (i > 0) sub.textContent = "Дача · сервис камер недоступен";
+    });
+  }
+}
+connectCameras();
 
 let toastTimer;
 function toast(msg) {
@@ -431,7 +473,7 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 
-const VERSION = "4";
+const VERSION = "5";
 setInterval(async () => {
   try {
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
