@@ -178,6 +178,14 @@
   .shop-hint { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 30ch; }
   .shop-heard { color: var(--text); font-size: 16px; font-weight: 600; min-height: 24px; }
 
+
+  .shop-add { display: flex; gap: 8px; width: 100%; max-width: 340px; }
+  .shop-add input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px;
+    color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px; outline: none; }
+  .shop-add input:focus { border-color: rgba(232,178,92,.55); }
+  .shop-add button { border: none; border-radius: 14px; background: var(--amber); color: #1a1408;
+    font: inherit; font-size: 15px; font-weight: 700; padding: 12px 18px; cursor: pointer; }
+
   .toast { position: fixed; left: 50%; bottom: 40px; z-index: 20; max-width: 92vw; text-align: center;
     background: rgba(24,25,30,.97); border: 1px solid rgba(255,255,255,.16); color: var(--text);
     padding: 13px 26px; border-radius: 99px; font-size: 15.5px; font-weight: 550;
@@ -283,6 +291,7 @@
       <div class="card shop-side">
         <button class="mic" id="micBtn" aria-label="Добавить голосом"></button>
         <div class="shop-heard" id="shopHeard"></div>
+        <div class="shop-add"><input id="shopInput" placeholder="Или напиши: кофе, чипсы" autocomplete="off"><button id="shopAddBtn">Добавить</button></div>
         <div class="shop-hint">Нажми и скажи: «добавь колбаса, сыр, кофе и капуста». Нажми на пункт, чтобы отметить купленное.</div>
       </div>
     </div>
@@ -310,6 +319,7 @@
 <div class="dots" id="dots"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -523,7 +533,35 @@ if (!Array.isArray(shopItems)) {
     { name: "Бумага кухонная", done: false },
   ];
 }
-function saveShop() { localStorage.setItem("shop_items", JSON.stringify(shopItems)); }
+let shopTs = +(localStorage.getItem("shop_ts") || 0);
+let shopClient = null;
+function saveShop(publish = true) {
+  shopTs = Date.now();
+  localStorage.setItem("shop_items", JSON.stringify(shopItems));
+  localStorage.setItem("shop_ts", String(shopTs));
+  if (publish && shopClient && shopClient.connected) {
+    shopClient.publish("alexdmfilatov/home-shop-9x4k2",
+      JSON.stringify({ ts: shopTs, items: shopItems }), { retain: true });
+  }
+}
+// Живой канал списка: панель, телефон и Muse видят одни данные.
+// Сообщения идут через публичный MQTT-брокер, топик знает только страница.
+try {
+  shopClient = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+  shopClient.on("connect", () => shopClient.subscribe("alexdmfilatov/home-shop-9x4k2"));
+  shopClient.on("message", (topic, payload) => {
+    try {
+      const data = JSON.parse(payload.toString());
+      if (data.ts > shopTs && Array.isArray(data.items)) {
+        shopItems = data.items;
+        shopTs = data.ts;
+        localStorage.setItem("shop_items", JSON.stringify(shopItems));
+        localStorage.setItem("shop_ts", String(shopTs));
+        renderShop();
+      }
+    } catch (e) {}
+  });
+} catch (e) { /* нет сети — список работает локально */ }
 function renderShop() {
   const el = document.getElementById("shopList");
   if (!shopItems.length) {
@@ -568,6 +606,17 @@ function applyShopPhrase(text) {
   }
   saveShop(); renderShop();
 }
+
+
+const shopInput = document.getElementById("shopInput");
+function submitShopInput() {
+  const v = shopInput.value.trim();
+  if (!v) return;
+  applyShopPhrase("добавь " + v);
+  shopInput.value = "";
+}
+document.getElementById("shopAddBtn").onclick = submitShopInput;
+shopInput.addEventListener("keydown", e => { if (e.key === "Enter") submitShopInput(); });
 
 const micBtn = document.getElementById("micBtn");
 micBtn.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
@@ -617,7 +666,7 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 
-const VERSION = "6";
+const VERSION = "7";
 setInterval(async () => {
   try {
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
