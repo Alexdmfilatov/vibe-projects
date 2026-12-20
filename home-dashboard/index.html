@@ -196,8 +196,8 @@
      Сырой кадр анамо́рфный 960x1088, приложение показывает его ландшафтно,
      поэтому img растягивается в ячейку (fill), а не обрезается (cover). */
   .cams{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px;
-    align-content:start;justify-content:center;height:100%;width:100%;
-    max-width:calc((100dvh - 210px) * 1.782);margin:0 auto}
+    align-content:center;justify-content:center;height:100%;width:100%;
+    max-width:100%;max-height:100%;margin:0 auto}
   .cam{border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line);
     background:linear-gradient(155deg,#1a2027,#0c0f12 75%);min-height:0;min-width:0;
     aspect-ratio:645/362;cursor:zoom-in}
@@ -494,13 +494,25 @@ const tabbar = document.getElementById("tabbar");
 tabbar.innerHTML = PAGES.map((p,i) =>
   `<button data-i="${i}">${icon(p.icon)}<span>${p.name}</span></button>`).join("");
 let currentPage = -1;
+/* intendedPage — экран, на котором пользователь реально находится.
+   При повороте телефона браузер сам пересчитывает scrollLeft пейджера
+   и scroll-событие успевает «переключить» раздел (Камеры -> Медиа),
+   поэтому на время ресайза синхронизацию по scrollLeft глушим и
+   возвращаем пейджер на intendedPage. */
+let intendedPage = 0;
+let resizeGuardUntil = 0;
+let lastPagerWidth = 0;
 function goTo(i, instant){
+  intendedPage = i;
+  lastPagerWidth = pager.clientWidth;
   pager.scrollTo({ left:i * pager.clientWidth, behavior: instant ? "auto" : "smooth" });
 }
 tabbar.querySelectorAll("button").forEach(b => b.onclick = () => goTo(+b.dataset.i));
 function syncNav(){
   if (!pager.clientWidth) return;
+  if (Date.now() < resizeGuardUntil) return;
   const i = Math.max(0, Math.min(PAGES.length-1, Math.round(pager.scrollLeft / pager.clientWidth)));
+  intendedPage = i;
   tabbar.querySelectorAll("button").forEach((b,j) => b.classList.toggle("active", i === j));
   if (i !== currentPage){
     const prev = currentPage; currentPage = i;
@@ -513,7 +525,22 @@ pager.addEventListener("scroll", () => {
   if (scrollRaf) return; scrollRaf = true;
   requestAnimationFrame(() => { scrollRaf = false; syncNav(); });
 }, { passive:true });
-window.addEventListener("resize", () => { goTo(Math.max(0,currentPage), true); syncNav(); });
+function onPagerResize(){
+  if (pager.clientWidth === lastPagerWidth) return;
+  lastPagerWidth = pager.clientWidth;
+  resizeGuardUntil = Date.now() + 700;
+  const restore = () => {
+    pager.scrollTo({ left:intendedPage * pager.clientWidth, behavior:"auto" });
+    tabbar.querySelectorAll("button").forEach((b,j) => b.classList.toggle("active", intendedPage === j));
+  };
+  restore();
+  requestAnimationFrame(restore);
+  setTimeout(restore, 90);
+  setTimeout(() => { restore(); resizeGuardUntil = 0; syncNav(); }, 380);
+}
+window.addEventListener("resize", onPagerResize);
+window.addEventListener("orientationchange", () => setTimeout(onPagerResize, 60));
+if (window.visualViewport) visualViewport.addEventListener("resize", onPagerResize);
 function onPageChange(i){
   // Камеры: потоки живут только на своём экране
   if (PAGES[i].id === "cams") startCameras(); else stopCameras();
@@ -920,6 +947,26 @@ camsGrid.innerHTML = CAM_CHANNELS.map(ch =>
      <div class="ph">${icon("cam")}<span>Скоро</span></div>
      <div class="tag">Камера 05 · скоро</div>
    </div>`;
+/* Сетка 2x2 целиком в видимой области страницы (между шапкой и навигацией):
+   ширина считается от доступной высоты и ширины, ячейки уменьшаются,
+   пропорция 645/362 сохраняется. dvh тут не используем — на iPhone в
+   landscape он врал, из-за чего нижний ряд уезжал под навигацию. */
+function fitCams(){
+  const page = camsGrid.parentElement;
+  const cs = getComputedStyle(page);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const availW = Math.min(page.clientWidth, pager.clientWidth, innerWidth) - padX;
+  const availH = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (availW <= 0 || availH <= 0) return;
+  const gap = parseFloat(getComputedStyle(camsGrid).gap) || 6;
+  const cellW = Math.min((availW - gap) / 2, ((availH - gap) / 2) * 645 / 362);
+  camsGrid.style.width = Math.floor(cellW * 2 + gap) + "px";
+  camsGrid.style.height = Math.floor(cellW * 362 / 645 * 2 + gap) + "px";
+}
+fitCams();
+addEventListener("resize", fitCams);
+addEventListener("orientationchange", () => setTimeout(fitCams, 60));
+if (window.visualViewport) visualViewport.addEventListener("resize", fitCams);
 let camsActive = false;
 const camRetry = {};
 function connectCam(el){
@@ -943,6 +990,7 @@ function connectCam(el){
   img.src = `${API}/api/cameras/${ch}/mjpeg?token=${encodeURIComponent(panelToken)}&t=${Date.now()}`;
 }
 function startCameras(){
+  fitCams();
   if (camsActive) return;
   camsActive = true;
   camsGrid.querySelectorAll(".cam[data-ch]").forEach(connectCam);
@@ -983,7 +1031,7 @@ function stopCameras(){
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "12";
+const VERSION = "13";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
