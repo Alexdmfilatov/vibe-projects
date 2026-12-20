@@ -192,9 +192,11 @@
   .dl-empty{color:var(--muted);font-size:15.5px;line-height:1.6;padding:14px 0}
 
   /* ---------- cameras ---------- */
-  .cams{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+  .cams{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:14px;
+    align-content:center;height:100%}
   .cam{border-radius:var(--r);overflow:hidden;position:relative;border:1px solid var(--line);
-    background:linear-gradient(155deg,#1a2027,#0c0f12 75%);min-height:0;min-width:0}
+    background:linear-gradient(155deg,#1a2027,#0c0f12 75%);min-height:0;min-width:0;
+    aspect-ratio:16/9;align-self:center;cursor:zoom-in}
   .cam.main{grid-row:span 2}
   .cam img.stream{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
   .cam.streaming img.stream{display:block}
@@ -211,6 +213,15 @@
   .cam.streaming .live{color:#ff8a76}
   .cam.streaming .live::before{content:"● ";animation:blink 1.8s infinite}
   @keyframes blink{50%{opacity:.15}}
+  #camFull{position:fixed;inset:0;z-index:40;background:#000;display:none;cursor:zoom-out}
+  #camFull.show{display:block}
+  #camFull img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #camFull .tag{position:absolute;left:18px;bottom:18px;display:flex;align-items:center;gap:9px;
+    background:rgba(8,10,12,.62);border:1px solid rgba(255,255,255,.14);border-radius:99px;
+    padding:8px 15px;font-size:15px;font-weight:650;backdrop-filter:blur(8px)}
+  #camFull .close{position:absolute;right:18px;top:18px;width:46px;height:46px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.2);background:rgba(8,10,12,.62);color:#fff;
+    font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}
 
   .toast{position:fixed;left:50%;bottom:104px;z-index:20;max-width:92vw;text-align:center;
     background:rgba(26,29,35,.97);border:1px solid rgba(255,255,255,.16);color:var(--text);
@@ -281,7 +292,7 @@
     .mlink .desc{display:none}
     .dl-form-card{padding:14px}
     .dl-form-card p{display:none}
-    .cams{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:11px}
+    .cams{grid-template-columns:1fr;grid-template-rows:repeat(3,auto);gap:11px}
     .cam.main{grid-row:auto}
     .toast{bottom:96px}
   }
@@ -424,6 +435,8 @@
 
 <nav class="tabbar" id="tabbar"></nav>
 <div class="toast" id="toast"></div>
+<div id="camFull"><img alt=""><div class="tag" id="camFullTag"></div>
+  <button class="close" id="camFullClose" aria-label="Закрыть">✕</button></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -921,7 +934,25 @@ function startCameras(){
   camsActive = true;
   camsGrid.querySelectorAll(".cam").forEach(connectCam);
 }
+const camFull = document.getElementById("camFull");
+function openCamFull(ch){
+  camFull.querySelector("img").src =
+    `${API}/api/cameras/${ch}/mjpeg?token=${panelToken}&t=${Date.now()}`;
+  document.getElementById("camFullTag").textContent = `Камера 0${ch} · дача`;
+  camFull.classList.add("show");
+}
+function closeCamFull(){
+  camFull.classList.remove("show");
+  camFull.querySelector("img").removeAttribute("src");
+}
+camsGrid.addEventListener("click", e => {
+  const el = e.target.closest(".cam");
+  if (el) openCamFull(el.dataset.ch);
+});
+camFull.addEventListener("click", closeCamFull);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCamFull(); });
 function stopCameras(){
+  closeCamFull();
   if (!camsActive) return;
   camsActive = false;
   Object.values(camRetry).forEach(clearTimeout);
@@ -939,7 +970,7 @@ function stopCameras(){
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "10";
+const VERSION = "11";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
