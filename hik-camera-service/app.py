@@ -155,7 +155,8 @@ async def mjpeg_handler(request: web.Request) -> web.StreamResponse:
     codec: av.CodecContext | None = None
     next_emit = 0.0
     try:
-        async for frame in api.live_stream(SERVICE._serial, channel, main_stream=False):
+        main = os.environ.get("HIK_MAIN_STREAM", "0") == "1"
+        async for frame in api.live_stream(SERVICE._serial, channel, main_stream=main):
             if codec is None:
                 codec = av.CodecContext.create(
                     "hevc" if frame.codec == "h265" else "h264", "r")
