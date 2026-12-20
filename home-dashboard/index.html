@@ -153,6 +153,31 @@
   .note { font-size: clamp(19px, 3.4vh, 28px); font-weight: 350; line-height: 1.5; }
   .note b { font-weight: 620; }
 
+
+  /* shopping page */
+  .shop { height: 100%; display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  .shop-list { overflow-y: auto; scrollbar-width: none; height: calc(100% - 30px); }
+  .shop-list::-webkit-scrollbar { display: none; }
+  .shop-cat { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); margin: 16px 0 4px; }
+  .shop-cat:first-child { margin-top: 0; }
+  .shop-item { display: flex; align-items: center; gap: 14px; padding: 11px 2px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item .box { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,.3); flex: 0 0 auto; display: grid; place-items: center; color: #1a1408; font-size: 15px; font-weight: 800; transition: all .2s; }
+  .shop-item.done .box { background: var(--amber); border-color: var(--amber); }
+  .shop-item.done .name { color: var(--faint); text-decoration: line-through; }
+  .shop-item .name { font-size: 17px; font-weight: 550; }
+  .shop-empty { color: var(--muted); font-size: 16px; line-height: 1.6; padding: 8px 0; }
+  .shop-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+  .mic { width: clamp(110px, 20vh, 150px); height: clamp(110px, 20vh, 150px); border-radius: 50%; border: 1px solid rgba(232,178,92,.5);
+    background: radial-gradient(circle at 35% 30%, rgba(232,178,92,.35), rgba(232,178,92,.08) 70%);
+    color: var(--amber); cursor: pointer; display: grid; place-items: center; transition: all .2s; }
+  .mic .ic { width: 52px; height: 52px; }
+  .mic:active { transform: scale(.95); }
+  .mic.listening { background: var(--amber); color: #1a1408; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 22px rgba(232,178,92,.12); } }
+  .shop-hint { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 30ch; }
+  .shop-heard { color: var(--text); font-size: 16px; font-weight: 600; min-height: 24px; }
+
   .toast { position: fixed; left: 50%; bottom: 40px; z-index: 20; max-width: 92vw; text-align: center;
     background: rgba(24,25,30,.97); border: 1px solid rgba(255,255,255,.16); color: var(--text);
     padding: 13px 26px; border-radius: 99px; font-size: 15.5px; font-weight: 550;
@@ -164,7 +189,10 @@
   @media (max-width: 820px) {
     nav { display: none; }
     .weather .d { display: none; }
-    .home, .vac, .day { grid-template-columns: 1fr; }
+    .home, .vac, .day, .shop { grid-template-columns: 1fr; }
+    .shop { grid-template-rows: 1.6fr 1fr; }
+    .mic { width: 84px; height: 84px; }
+    .mic .ic { width: 38px; height: 38px; }
     .home { grid-template-rows: auto 1fr; }
     .hero .summary { display: none; }
     .hero .greet { font-size: 27px; }
@@ -245,6 +273,21 @@
 
   <section class="page"><div class="cams" id="camsGrid"></div></section>
 
+
+  <section class="page">
+    <div class="shop">
+      <div class="card">
+        <div class="label">Покупки</div>
+        <div class="shop-list" id="shopList"></div>
+      </div>
+      <div class="card shop-side">
+        <button class="mic" id="micBtn" aria-label="Добавить голосом"></button>
+        <div class="shop-heard" id="shopHeard"></div>
+        <div class="shop-hint">Нажми и скажи: «добавь колбаса, сыр, кофе и капуста». Нажми на пункт, чтобы отметить купленное.</div>
+      </div>
+    </div>
+  </section>
+
   <section class="page">
     <div class="day">
       <div class="card">
@@ -285,7 +328,7 @@ const ICONS = {
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 
-const pages = ["Дом", "Комнаты", "Пылесос", "Камеры", "День"];
+const pages = ["Дом", "Комнаты", "Пылесос", "Камеры", "Покупки", "День"];
 const pager = document.getElementById("pager");
 const nav = document.getElementById("nav");
 const dots = document.getElementById("dots");
@@ -451,6 +494,107 @@ async function connectCameras() {
 }
 connectCameras();
 
+
+// ---- Покупки: голос + список на устройстве ----
+// Распознавание речи — встроенное в браузер (Web Speech API), бесплатно,
+// без ключей и нейронок. Разбор фразы — простые правила ниже.
+// Синхронизация с Apple Reminders появится, когда встанет домашний
+// сервер на ноутбуке: страница будет слать список ему, а он — в телефон.
+const CATS = [
+  ["🥛 Молочное", ["молок","сыр","творог","йогурт","кефир","сметан","масло сливоч","сливк","яйц"]],
+  ["🍞 Хлеб и выпечка", ["хлеб","батон","булк","лаваш","пит","торт","печень","круассан"]],
+  ["🥩 Мясо и рыба", ["мяс","куриц","говядин","свинин","фарш","колбас","сосиск","рыб","лосос","тунец","ветчин","бекон"]],
+  ["🥦 Овощи и фрукты", ["капуст","картоф","помидор","огурец","огурц","лук","морков","яблок","банан","лимон","апельсин","перец","чеснок","зелен","салат","авокадо","виноград","груш"]],
+  ["❄️ Заморозка", ["пельмен","морожен","заморож","вареник"]],
+  ["☕ Напитки и бакалея", ["кофе","чай","сахар","соль","мук","рис","гречк","макарон","паст","круп","масло подсол","сок","вод","пиво","вино","шоколад","конфет","орех","мёд","мед"]],
+  ["🧻 Дом и быт", ["бумаг","салфет","мыло","шампун","зубн","порошок","губк","пакет","фольг","плёнк","пленк","подгузник","памперс"]],
+];
+function categorize(name) {
+  const n = name.toLowerCase();
+  for (const [cat, keys] of CATS) if (keys.some(k => n.includes(k))) return cat;
+  return "🛒 Прочее";
+}
+let shopItems;
+try { shopItems = JSON.parse(localStorage.getItem("shop_items")); } catch (e) { shopItems = null; }
+if (!Array.isArray(shopItems)) {
+  shopItems = [
+    { name: "Молоко", done: false },
+    { name: "Хлеб", done: false },
+    { name: "Бумага кухонная", done: false },
+  ];
+}
+function saveShop() { localStorage.setItem("shop_items", JSON.stringify(shopItems)); }
+function renderShop() {
+  const el = document.getElementById("shopList");
+  if (!shopItems.length) {
+    el.innerHTML = `<div class="shop-empty">Список пуст. Нажми микрофон и скажи, что купить.</div>`;
+    return;
+  }
+  const groups = {};
+  shopItems.forEach((it, i) => { (groups[categorize(it.name)] ||= []).push([it, i]); });
+  el.innerHTML = Object.entries(groups).map(([cat, items]) =>
+    `<div class="shop-cat">${cat}</div>` + items.map(([it, i]) =>
+      `<div class="shop-item ${it.done ? "done" : ""}" data-shop="${i}">
+         <div class="box">${it.done ? "✓" : ""}</div><div class="name">${it.name}</div></div>`).join("")
+  ).join("");
+  el.querySelectorAll("[data-shop]").forEach(row => row.onclick = () => {
+    const it = shopItems[+row.dataset.shop];
+    it.done = !it.done;
+    saveShop(); renderShop();
+  });
+}
+renderShop();
+
+function parseShopPhrase(text) {
+  let t = " " + text.toLowerCase().replace(/[.!?]/g, " ") + " ";
+  const remove = /\b(убери|удали|вычеркни|не надо|отмени)\b/.test(t);
+  t = t.replace(/\b(добавь|добавить|купи|купить|нужно|надо|возьми|запиши|в список|покупки|пожалуйста|убери|удали|вычеркни|отмени)\b/g, " ");
+  const parts = t.split(/,|\bи\b|\bещё\b|\bеще\b|\bтакже\b/)
+    .map(x => x.trim()).filter(x => x.length > 1);
+  return { remove, parts: parts.map(x => x[0].toUpperCase() + x.slice(1)) };
+}
+function applyShopPhrase(text) {
+  const { remove, parts } = parseShopPhrase(text);
+  if (!parts.length) { toast("Не расслышал продукты. Попробуй ещё раз"); return; }
+  if (remove) {
+    shopItems = shopItems.filter(it => !parts.some(p => it.name.toLowerCase().includes(p.toLowerCase())));
+    toast("Убрал: " + parts.join(", "));
+  } else {
+    parts.forEach(name => {
+      if (!shopItems.some(it => it.name.toLowerCase() === name.toLowerCase()))
+        shopItems.push({ name, done: false });
+    });
+    toast("Добавил: " + parts.join(", "));
+  }
+  saveShop(); renderShop();
+}
+
+const micBtn = document.getElementById("micBtn");
+micBtn.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+  document.getElementById("shopHeard").textContent = "Этот браузер не умеет слушать. Открой панель в Chrome на планшете.";
+}
+micBtn.onclick = () => {
+  if (!SR) { toast("Голосовой ввод работает в Chrome на Android-планшете"); return; }
+  const rec = new SR();
+  rec.lang = "ru-RU";
+  rec.interimResults = false;
+  micBtn.classList.add("listening");
+  document.getElementById("shopHeard").textContent = "Слушаю…";
+  rec.onresult = e => {
+    const text = e.results[0][0].transcript;
+    document.getElementById("shopHeard").textContent = "«" + text + "»";
+    applyShopPhrase(text);
+  };
+  rec.onerror = () => {
+    document.getElementById("shopHeard").textContent = "";
+    toast("Не получилось расслышать. Нажми микрофон ещё раз");
+  };
+  rec.onend = () => micBtn.classList.remove("listening");
+  rec.start();
+};
+
 let toastTimer;
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -473,7 +617,7 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 
-const VERSION = "5";
+const VERSION = "6";
 setInterval(async () => {
   try {
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
