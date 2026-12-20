@@ -201,7 +201,7 @@
   .cam{border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line);
     background:linear-gradient(155deg,#1a2027,#0c0f12 75%);min-height:0;min-width:0;
     aspect-ratio:645/362;cursor:zoom-in}
-  .cam.empty{cursor:default}
+  .cam:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - 3px)}
   .cam img.stream{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none}
   .cam.streaming img.stream{display:block}
   .cam .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -973,6 +973,7 @@ dlBtn.onclick = submitDownload;
 dlInput.addEventListener("keydown", e => { if (e.key === "Enter") submitDownload(); });
 
 /* ================= камеры дачи (каналы 2, 3, 4) ================= */
+const CAM_NAMES = { 2: "Дом", 3: "Двор", 4: "Забор" };
 const CAM_CHANNELS = [2, 3, 4];
 const camsGrid = document.getElementById("camsGrid");
 camsGrid.innerHTML = CAM_CHANNELS.map(ch =>
@@ -980,12 +981,8 @@ camsGrid.innerHTML = CAM_CHANNELS.map(ch =>
      <img class="stream" alt="">
      <div class="ph">${icon("cam")}<span data-ph>Подключаюсь к камере…</span></div>
      <div class="live" data-live>ОЖИДАНИЕ</div>
-     <div class="tag">Камера 0${ch} · дача</div>
-   </div>`).join("") +
-  `<div class="cam empty">
-     <div class="ph">${icon("cam")}<span>Скоро</span></div>
-     <div class="tag">Камера 05 · скоро</div>
-   </div>`;
+     <div class="tag">${CAM_NAMES[ch]}</div>
+   </div>`).join("");
 /* Сетка 2x2 целиком в видимой области страницы (между шапкой и навигацией):
    ширина считается от доступной высоты и ширины, ячейки уменьшаются,
    пропорция 645/362 сохраняется. dvh тут не используем — на iPhone в
@@ -1028,17 +1025,28 @@ function connectCam(el){
   };
   img.src = `${API}/api/cameras/${ch}/mjpeg?token=${encodeURIComponent(panelToken)}&t=${Date.now()}`;
 }
+let camStopTimer = null;
 function startCameras(){
   fitCams();
+  clearTimeout(camStopTimer); camStopTimer = null;
   if (camsActive) return;
   camsActive = true;
   camsGrid.querySelectorAll(".cam[data-ch]").forEach(connectCam);
 }
+/* Возврат на вкладку: если браузер оборвал MJPEG, переподключаемся сразу,
+   сервер ещё минуту держит поток тёплым — картинка появляется мгновенно. */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !camsActive) return;
+  camsGrid.querySelectorAll(".cam[data-ch]").forEach(el => {
+    const img = el.querySelector("img.stream");
+    if (!img.getAttribute("src") || !el.classList.contains("streaming")) connectCam(el);
+  });
+});
 const camFull = document.getElementById("camFull");
 function openCamFull(ch){
   camFull.querySelector("img").src =
     `${API}/api/cameras/${ch}/mjpeg?token=${panelToken}&t=${Date.now()}`;
-  document.getElementById("camFullTag").textContent = `Камера 0${ch} · дача`;
+  document.getElementById("camFullTag").textContent = CAM_NAMES[ch];
   camFull.classList.add("show");
 }
 function closeCamFull(){
@@ -1053,7 +1061,11 @@ camFull.addEventListener("click", closeCamFull);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCamFull(); });
 function stopCameras(){
   closeCamFull();
-  if (!camsActive) return;
+  if (!camsActive || camStopTimer) return;
+  /* Ушли с экрана камер: ещё минуту не рвём потоки, чтобы при быстром
+     возврате картинка была сразу. Сервер держит сессию столько же. */
+  camStopTimer = setTimeout(() => {
+  camStopTimer = null;
   camsActive = false;
   Object.values(camRetry).forEach(clearTimeout);
   camsGrid.querySelectorAll(".cam[data-ch]").forEach(el => {
@@ -1064,6 +1076,7 @@ function stopCameras(){
     el.querySelector("[data-live]").textContent = "ОЖИДАНИЕ";
     el.querySelector("[data-ph]").textContent = "Подключаюсь к камере…";
   });
+  }, 60000);
 }
 
 
@@ -1094,7 +1107,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "14";
+const VERSION = "15";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
