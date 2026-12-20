@@ -456,7 +456,7 @@
     <div class="media">
       <div class="media-left">
         <div class="media-links">
-          <a class="card mlink" href="https://homeserver.tail3b56f9.ts.net/jellyfin" target="_blank" rel="noopener">
+          <a class="card mlink" href="https://homeserver.tail3b56f9.ts.net:8443/" target="_blank" rel="noopener">
             <span data-ic="play"></span><b>Открыть медиасервер</b><span class="desc">Фильмы и сериалы, работает и вне дома</span>
           </a>
           <a class="card mlink" href="http://100.88.106.79:8080" target="_blank" rel="noopener">
@@ -1134,7 +1134,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "16";
+const VERSION = "17";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
