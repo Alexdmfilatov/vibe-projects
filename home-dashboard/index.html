@@ -190,6 +190,14 @@
   .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:9px;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:99px;background:var(--amber);transition:width .5s}
   .dl-empty{color:var(--muted);font-size:15.5px;line-height:1.6;padding:14px 0}
+  .disk-card{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+  .disk-card h3{font-size:17px;font-weight:620}
+  .disk-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;display:flex}
+  .disk-bar i{display:block;height:100%;background:var(--amber);transition:width .6s}
+  .disk-bar u{display:block;height:100%;background:rgba(255,255,255,.28);transition:width .6s;text-decoration:none}
+  .disk-nums{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .disk-nums div{font-size:13px;color:var(--muted);line-height:1.5}
+  .disk-nums b{display:block;font-size:16.5px;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
 
   /* ---------- cameras ---------- */
   /* сетка 2x2 как в Hik-Connect; ячейка 645x362 по замеру скриншота приложения.
@@ -448,8 +456,8 @@
     <div class="media">
       <div class="media-left">
         <div class="media-links">
-          <a class="card mlink" href="http://100.88.106.79:8096" target="_blank" rel="noopener">
-            <span data-ic="film"></span><b>Jellyfin</b><span class="desc">Фильмы и сериалы на телевизорах</span>
+          <a class="card mlink" href="https://homeserver.tail3b56f9.ts.net/jellyfin" target="_blank" rel="noopener">
+            <span data-ic="play"></span><b>Открыть медиасервер</b><span class="desc">Фильмы и сериалы, работает и вне дома</span>
           </a>
           <a class="card mlink" href="http://100.88.106.79:8080" target="_blank" rel="noopener">
             <span data-ic="download"></span><b>qBittorrent</b><span class="desc">Торренты на домашнем сервере</span>
@@ -463,6 +471,15 @@
             <button id="dlBtn">Скачать</button>
           </div>
           <div class="api-note" id="dlNote">Сервер недоступен. Для загрузок нужен включённый Tailscale на этом устройстве.</div>
+        </div>
+        <div class="card disk-card">
+          <h3>Диск сервера</h3>
+          <div class="disk-bar"><i id="diskMediaBar" style="width:0%"></i><u id="diskUsedBar" style="width:0%"></u></div>
+          <div class="disk-nums">
+            <div>Всего<b id="diskTotal">—</b></div>
+            <div>Медиафайлы<b id="diskMedia">—</b></div>
+            <div>Свободно<b id="diskFree2">—</b></div>
+          </div>
         </div>
       </div>
       <div class="card dl-list-card">
@@ -694,8 +711,18 @@ async function refreshStatus(){
       else { dEl.className = "dot"; sEl.textContent = "нет данных"; }
     });
     const free = Number(st && st.disk_free_gb);
-    document.getElementById("diskFree").textContent =
-      Number.isFinite(free) ? (free >= 100 ? Math.round(free) : free.toFixed(1)) + " ГБ" : "—";
+    const fmtGb = v => Number.isFinite(v) ? (v >= 100 ? Math.round(v) : v.toFixed(1)) + " ГБ" : "—";
+    document.getElementById("diskFree").textContent = fmtGb(free);
+    const total = Number(st && st.disk_total_gb), media = Number(st && st.media_gb);
+    document.getElementById("diskTotal").textContent = fmtGb(total);
+    document.getElementById("diskMedia").textContent = fmtGb(media);
+    document.getElementById("diskFree2").textContent = fmtGb(free);
+    if (Number.isFinite(total) && total > 0){
+      const mediaPct = Math.min(100, Math.max(0, (media || 0) / total * 100));
+      const usedPct = Math.min(100 - mediaPct, Math.max(0, (total - free - (media || 0)) / total * 100));
+      document.getElementById("diskMediaBar").style.width = mediaPct + "%";
+      document.getElementById("diskUsedBar").style.width = usedPct + "%";
+    }
     dot.className = "dot ok"; pill.textContent = "Сервер на связи";
     note.classList.remove("show");
     summary.innerHTML = up === SERVICES.length
@@ -1107,7 +1134,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "15";
+const VERSION = "16";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
