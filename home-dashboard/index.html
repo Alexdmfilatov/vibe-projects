@@ -285,9 +285,36 @@
     .cam.main{grid-row:auto}
     .toast{bottom:96px}
   }
+
+  /* ---------- PIN ---------- */
+  #pinOverlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;
+    background:radial-gradient(900px 520px at 85% -20%,rgba(227,170,94,.12),transparent 60%),var(--bg);
+    padding:20px}
+  #pinOverlay.show{display:grid}
+  .pin-box{width:min(340px,100%);text-align:center}
+  .pin-box h2{font-size:24px;font-weight:650;margin-bottom:8px}
+  .pin-box p{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:26px}
+  .pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--faint)}
+  .pin-dots i.on{background:var(--amber);border-color:var(--amber)}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .pin-pad button{height:68px;border-radius:20px;font-size:26px;font-weight:600;
+    background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+  .pin-pad button:active{background:var(--amber-soft);color:var(--amber)}
+  .pin-err{color:var(--red);font-size:14px;min-height:20px;margin-top:16px}
 </style>
 </head>
 <body>
+<div id="pinOverlay">
+  <div class="pin-box">
+    <h2>Домашний сервер</h2>
+    <p>Введи PIN из четырёх цифр</p>
+    <div class="pin-dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-pad" id="pinPad"></div>
+    <div class="pin-err" id="pinErr"></div>
+  </div>
+</div>
+
 <header>
   <div class="brand">
     <div class="mark" id="brandMark"></div>
@@ -504,11 +531,60 @@ svcGrid.innerHTML = SERVICES.map(s =>
   `<div class="svc">${icon(s.icon)}<div><b>${s.name}</b><span data-svc-state="${s.key}">проверяю…</span></div>
    <i class="dot" data-svc-dot="${s.key}"></i></div>`).join("");
 
+
+/* ================= PIN / токен ================= */
+let panelToken = localStorage.getItem("panelToken") || "";
+const pinOverlay = document.getElementById("pinOverlay");
+let pinEntry = "";
+function showPin(msg){
+  pinEntry = ""; drawPin();
+  document.getElementById("pinErr").textContent = msg || "";
+  pinOverlay.classList.add("show");
+}
+function hidePin(){ pinOverlay.classList.remove("show"); }
+function drawPin(){
+  document.querySelectorAll(".pin-dots i").forEach((d,i) =>
+    d.classList.toggle("on", i < pinEntry.length));
+}
+async function submitPin(){
+  try{
+    const res = await fetch(API + "/api/auth", { method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ pin: pinEntry }) });
+    if (res.status === 429){ showPin("Слишком много попыток. Подожди 15 минут."); return; }
+    if (!res.ok){ showPin("Неверный PIN"); return; }
+    const data = await res.json();
+    panelToken = data.token || "";
+    localStorage.setItem("panelToken", panelToken);
+    hidePin(); refreshStatus();
+    if (typeof startCameras === "function" && camsActive){ stopCameras(); startCameras(); }
+  }catch(e){ showPin("Сервер недоступен"); }
+}
+(function buildPad(){
+  const pad = document.getElementById("pinPad");
+  ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = k;
+    if (!k) b.style.visibility = "hidden";
+    b.onclick = () => {
+      if (k === "⌫") pinEntry = pinEntry.slice(0,-1);
+      else if (k && pinEntry.length < 4) pinEntry += k;
+      drawPin();
+      if (pinEntry.length === 4) submitPin();
+    };
+    pad.appendChild(b);
+  });
+})();
+if (!panelToken) showPin();
+
 async function fetchJson(url, opts, timeoutMs = 7000){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
   try{
-    const res = await fetch(url, { ...opts, signal: ctl.signal, cache:"no-store" });
+    const headers = { ...((opts && opts.headers) || {}) };
+    if (panelToken) headers["Authorization"] = "Bearer " + panelToken;
+    const res = await fetch(url, { ...opts, headers, signal: ctl.signal, cache:"no-store" });
+    if (res.status === 401){ panelToken = ""; localStorage.removeItem("panelToken"); showPin(); }
     if (!res.ok) throw new Error("HTTP " + res.status);
     return await res.json().catch(() => ({}));
   } finally { clearTimeout(t); }
@@ -838,7 +914,7 @@ function connectCam(el){
     clearTimeout(camRetry[ch]);
     camRetry[ch] = setTimeout(() => connectCam(el), 15000);
   };
-  img.src = `${API}/cameras/api/cameras/${ch}/mjpeg?t=${Date.now()}`;
+  img.src = `${API}/api/cameras/${ch}/mjpeg?token=${encodeURIComponent(panelToken)}&t=${Date.now()}`;
 }
 function startCameras(){
   if (camsActive) return;
@@ -863,7 +939,7 @@ function stopCameras(){
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "9";
+const VERSION = "10";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
