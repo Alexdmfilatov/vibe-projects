@@ -3,513 +3,589 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Дом</title>
+<meta name="theme-color" content="#0b0d10">
+<title>Дом — панель</title>
 <style>
-  :root {
-    --bg: #0a0b0d;
-    --panel: #121317;
-    --panel-2: #17191f;
-    --line: rgba(255,255,255,.08);
-    --text: #f5f3ee;
-    --muted: #9a978f;
-    --faint: #63615c;
-    --amber: #e8b25c;
-    --amber-soft: rgba(232,178,92,.14);
-    --green: #7fb069;
+  :root{
+    --bg:#0b0d10; --panel:#13161b; --panel2:#191d24; --line:rgba(255,255,255,.08);
+    --text:#f4f2ec; --muted:#a3a099; --faint:#6d6a63;
+    --amber:#e3aa5e; --amber-soft:rgba(227,170,94,.14);
+    --green:#7fc97f; --red:#e07a63;
+    --r:22px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     background:
-      radial-gradient(900px 500px at 90% -20%, rgba(232,178,92,.10), transparent 60%),
+      radial-gradient(1000px 560px at 88% -24%,rgba(227,170,94,.10),transparent 60%),
+      radial-gradient(800px 520px at -12% 112%,rgba(90,120,160,.08),transparent 60%),
       var(--bg);
-    color: var(--text);
-    height: 100dvh;
-    display: grid; grid-template-rows: auto 1fr auto;
-    padding: max(16px, env(safe-area-inset-top)) clamp(16px, 3vw, 34px) max(14px, env(safe-area-inset-bottom));
+    color:var(--text);height:100dvh;
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   }
-  svg { display: block; }
-  .ic { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  svg{display:block}
+  .ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .label{font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--faint)}
+  .card{background:linear-gradient(165deg,var(--panel2),var(--panel) 55%);border:1px solid var(--line);
+    border-radius:var(--r);padding:clamp(14px,2.4vh,22px);min-height:0;min-width:0}
 
-  /* header */
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-  .clock { font-size: clamp(34px, 6vh, 54px); font-weight: 250; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .date { color: var(--muted); font-size: 13.5px; margin-top: 6px; text-transform: capitalize; letter-spacing: .2px; }
-  nav { display: flex; gap: 2px; }
-  nav button { border: none; background: transparent; color: var(--faint); font: inherit; font-size: 14px; font-weight: 550; letter-spacing: .4px; padding: 9px 15px; border-radius: 99px; cursor: pointer; transition: all .25s; white-space: nowrap; }
-  nav button.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
-  .weather { text-align: right; }
-  .weather .t { font-size: clamp(24px, 4.4vh, 36px); font-weight: 300; line-height: 1; }
-  .weather .d { color: var(--muted); font-size: 13px; margin-top: 6px; white-space: nowrap; }
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:max(12px,env(safe-area-inset-top)) clamp(16px,3vw,32px) 8px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--amber);
+    background:var(--amber-soft);border:1px solid rgba(227,170,94,.35)}
+  .brand .mark .ic{width:20px;height:20px}
+  .brand b{font-size:17px;font-weight:650;letter-spacing:.2px;display:block;line-height:1.15}
+  .brand span{font-size:12.5px;color:var(--muted);white-space:nowrap;display:block}
+  .brand span::first-letter,.hero .date::first-letter{text-transform:uppercase}
+  .srv-pill{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);
+    border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:99px;padding:8px 14px;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:0 0 auto}
+  .dot.ok{background:var(--green);box-shadow:0 0 0 4px rgba(127,201,127,.15)}
+  .dot.bad{background:var(--red);box-shadow:0 0 0 4px rgba(224,122,99,.15)}
 
-  /* pager */
-  .pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
-  .pager::-webkit-scrollbar { display: none; }
-  .page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; min-height: 0; padding: 18px 1px 4px; overflow: hidden; }
-  .dots { display: flex; justify-content: center; gap: 7px; padding-top: 14px; }
-  .dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.18); transition: all .3s; cursor: pointer; }
-  .dots i.active { width: 22px; background: var(--amber); }
+  /* ---------- pager + bottom nav ---------- */
+  .pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+  .pager::-webkit-scrollbar{display:none}
+  .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;min-height:0;min-width:0;
+    padding:8px clamp(16px,3vw,32px) 14px;overflow:hidden}
+  .page>*{height:100%;min-height:0}
+  .tabbar{display:flex;gap:4px;justify-self:center;margin:0 12px max(12px,env(safe-area-inset-bottom));
+    background:rgba(22,25,31,.92);border:1px solid var(--line);border-radius:22px;padding:6px;
+    box-shadow:0 18px 44px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--faint);
+    font-size:11.5px;font-weight:600;letter-spacing:.3px;padding:8px 20px;border-radius:16px;transition:all .25s}
+  .tabbar button .ic{width:21px;height:21px}
+  .tabbar button.active{background:var(--amber-soft);color:var(--amber)}
 
-  .label { font-size: 11px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: clamp(14px, 2.4vh, 22px); min-height: 0; }
+  /* ---------- home ---------- */
+  .home{display:grid;grid-template-columns:1.12fr .88fr;gap:16px}
+  .hero{display:flex;flex-direction:column;justify-content:center;gap:6px;
+    background:linear-gradient(155deg,#211b12 0%,var(--panel) 58%)}
+  .hero .greet{color:var(--amber);font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase}
+  .hero .clock{font-size:clamp(72px,16vh,132px);font-weight:200;letter-spacing:-2px;line-height:1.02;font-variant-numeric:tabular-nums}
+  .hero .date{font-size:clamp(16px,2.6vh,20px);color:var(--muted)}
+  .hero .summary{margin-top:14px;font-size:clamp(14px,2.2vh,16.5px);line-height:1.55;color:var(--muted);max-width:44ch}
+  .hero .summary b{color:var(--text);font-weight:620}
+  .home-right{display:grid;grid-template-rows:auto 1fr;gap:16px;min-height:0}
+  .svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .svc{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.03);border:1px solid var(--line);
+    border-radius:16px;padding:13px 14px;min-width:0}
+  .svc .ic{color:var(--muted);width:20px;height:20px}
+  .svc b{font-size:14.5px;font-weight:620;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .svc span{font-size:12px;color:var(--faint)}
+  .svc>div{min-width:0;flex:1}
+  .svc .dot{margin-left:auto}
+  .disk-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+  .disk-row span{color:var(--muted);font-size:13.5px}
+  .disk-row b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+  .srv-note{display:none;margin-top:12px;font-size:13.5px;line-height:1.5;color:#e8b4a4;
+    background:rgba(224,122,99,.09);border:1px solid rgba(224,122,99,.28);border-radius:14px;padding:11px 14px}
+  .srv-note.show{display:block}
+  .links-card{display:flex;flex-direction:column}
+  .links{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;margin-top:14px}
+  .qlink{display:flex;flex-direction:column;justify-content:center;gap:7px;overflow:hidden;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;transition:all .2s;min-height:0}
+  .qlink .ic{color:var(--amber)}
+  .qlink b{font-size:15.5px;font-weight:620}
+  .qlink span{font-size:12.5px;color:var(--faint)}
+  .qlink:active{transform:scale(.97);background:var(--amber-soft)}
 
-  /* home page */
-  .home { height: 100%; display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
-  .hero { display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    background: linear-gradient(160deg, #1c1a15 0%, #121317 62%); }
-  .hero .greet { font-size: clamp(30px, 5.6vh, 50px); font-weight: 300; letter-spacing: -.5px; line-height: 1.12; }
-  .hero .summary { color: var(--muted); font-size: clamp(14.5px, 2.2vh, 17.5px); line-height: 1.55; margin-top: 12px; max-width: 42ch; }
-  .hero .summary b { color: var(--text); font-weight: 600; }
-  .scenes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .scene { border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--text); border-radius: 16px;
-    padding: 14px 8px 12px; font: inherit; cursor: pointer; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .scene .ic { color: var(--amber); }
-  .scene b { font-size: 13.5px; font-weight: 600; }
-  .scene:active { transform: scale(.96); background: var(--amber-soft); }
-  .home-right { display: grid; grid-template-rows: 1.25fr 1fr; gap: 16px; min-height: 0; }
+  /* ---------- rooms ---------- */
+  .rooms-wrap{display:flex;flex-direction:column;gap:14px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:0 0 auto}
+  .page-head h2{font-size:clamp(22px,3.6vh,30px);font-weight:600;letter-spacing:-.3px}
+  .page-head p{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.45}
+  .ha-btn{display:flex;align-items:center;gap:9px;background:var(--amber);color:#1d1407;font-weight:700;
+    font-size:14.5px;border-radius:14px;padding:12px 18px;white-space:nowrap;transition:transform .15s}
+  .ha-btn:active{transform:scale(.96)}
+  .ha-btn .ic{width:18px;height:18px}
+  .rooms-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px}
+  .room{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0}
+  .room .ric{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--amber);
+    background:var(--amber-soft);border:1px solid rgba(227,170,94,.25)}
+  .room .ric .ic{width:26px;height:26px}
+  .room h3{font-size:clamp(18px,3vh,23px);font-weight:600}
+  .room p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:4px}
+  .chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+  .room.ha-card{justify-content:center;gap:12px;background:linear-gradient(155deg,rgba(227,170,94,.16),var(--panel) 65%);
+    border-color:rgba(227,170,94,.35)}
+  .room.ha-card p{color:var(--muted)}
+  .room.ha-card .go{display:flex;align-items:center;gap:8px;color:var(--amber);font-weight:700;font-size:15px}
+  .room.ha-card .go .ic{width:18px;height:18px}
 
-  .rooms-mini { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 10px; height: calc(100% - 30px); }
-  .room { border: 1px solid var(--line); background: var(--panel-2); border-radius: 16px; padding: 13px 14px; cursor: pointer;
-    user-select: none; transition: all .25s; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
-  .room:active { transform: scale(.97); }
-  .room .top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .room .ic { color: var(--faint); transition: color .25s; }
-  .room .pill { width: 34px; height: 20px; border-radius: 99px; background: rgba(255,255,255,.12); position: relative; transition: background .25s; flex: 0 0 auto; }
-  .room .pill::after { content: ""; position: absolute; top: 2.5px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #d8d5cc; transition: all .25s; }
-  .room .name { font-weight: 600; font-size: 15px; margin-top: 10px; }
-  .room .state { color: var(--faint); font-size: 12.5px; margin-top: 2px; }
-  .room.on { background: linear-gradient(160deg, rgba(232,178,92,.16), rgba(232,178,92,.05)); border-color: rgba(232,178,92,.4); }
-  .room.on .ic { color: var(--amber); }
-  .room.on .pill { background: var(--amber); }
-  .room.on .pill::after { left: 16px; background: #1a1408; }
-  .room.on .state { color: var(--amber); }
+  /* ---------- shopping ---------- */
+  .shop{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+  .shop-list-card{display:flex;flex-direction:column}
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+  .clear-done{color:var(--muted);font-size:13px;font-weight:600;border:1px solid var(--line);
+    border-radius:99px;padding:7px 13px;transition:all .2s}
+  .clear-done:active{background:var(--amber-soft);color:var(--amber)}
+  .shop-list{overflow-y:auto;scrollbar-width:none;flex:1;min-height:0;margin-top:6px}
+  .shop-list::-webkit-scrollbar{display:none}
+  .shop-cat{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin:16px 0 4px}
+  .shop-cat:first-child{margin-top:6px}
+  .shop-item{display:flex;align-items:center;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line);
+    cursor:pointer;user-select:none}
+  .shop-item:last-child{border-bottom:none}
+  .shop-item .box{width:25px;height:25px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);
+    flex:0 0 auto;display:grid;place-items:center;color:#1d1407;font-size:15px;font-weight:800;transition:all .2s}
+  .shop-item.done .box{background:var(--amber);border-color:var(--amber)}
+  .shop-item.done .name{color:var(--faint);text-decoration:line-through}
+  .shop-item .name{font-size:17px;font-weight:550;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shop-item .del{color:var(--faint);padding:6px;border-radius:10px;flex:0 0 auto}
+  .shop-item .del .ic{width:18px;height:18px}
+  .shop-item .del:active{color:var(--red);background:rgba(224,122,99,.12)}
+  .shop-empty{color:var(--muted);font-size:16px;line-height:1.6;padding:14px 0}
+  .shop-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+  .mic{width:clamp(104px,19vh,142px);height:clamp(104px,19vh,142px);border-radius:50%;flex:0 0 auto;
+    border:1px solid rgba(227,170,94,.5);color:var(--amber);display:grid;place-items:center;transition:all .2s;
+    background:radial-gradient(circle at 35% 30%,rgba(227,170,94,.32),rgba(227,170,94,.07) 70%)}
+  .mic .ic{width:48px;height:48px}
+  .mic:active{transform:scale(.95)}
+  .mic.listening{background:var(--amber);color:#1d1407;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 22px rgba(227,170,94,.12)}}
+  .shop-heard{color:var(--text);font-size:15.5px;font-weight:600;min-height:22px;line-height:1.4}
+  .shop-add{display:flex;gap:8px;width:100%;max-width:360px}
+  .shop-add input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    color:var(--text);font:inherit;font-size:16px;padding:12px 14px;outline:none}
+  .shop-add input:focus{border-color:rgba(227,170,94,.55)}
+  .shop-add button{background:var(--amber);color:#1d1407;border-radius:14px;
+    font-size:15px;font-weight:700;padding:12px 18px}
+  .shop-hint{color:var(--muted);font-size:14px;line-height:1.55;max-width:32ch}
 
-  .vac-mini { display: flex; align-items: center; gap: 20px; height: calc(100% - 30px); }
-  .ring { --p: 100%; width: clamp(76px, 13vh, 108px); height: clamp(76px, 13vh, 108px); flex: 0 0 auto; border-radius: 50%;
-    background: conic-gradient(var(--amber) 0 var(--p), rgba(255,255,255,.08) var(--p)); position: relative; transition: background .4s; }
-  .ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--panel); }
-  .ring .core { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; }
-  .ring .core b { font-size: 19px; font-weight: 650; }
-  .ring .core span { color: var(--faint); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; }
-  .vac-mini h3 { font-size: 18px; font-weight: 620; }
-  .vac-mini p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 5px; }
+  /* ---------- media ---------- */
+  .media{display:grid;grid-template-columns:1fr 1.08fr;gap:16px}
+  .media-left{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .media-links{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:0 0 auto}
+  .mlink{display:flex;flex-direction:column;gap:8px;min-height:118px;justify-content:center;transition:all .2s}
+  .mlink:active{transform:scale(.98)}
+  .mlink .ic{width:28px;height:28px;color:var(--amber)}
+  .mlink b{font-size:19px;font-weight:640}
+  .mlink span{font-size:13px;color:var(--muted);line-height:1.45}
+  .dl-form-card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .dl-form-card h3{font-size:19px;font-weight:620}
+  .dl-form-card p{color:var(--muted);font-size:14px;line-height:1.55}
+  .dl-row{display:flex;gap:8px}
+  .dl-row input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    color:var(--text);font:inherit;font-size:15.5px;padding:13px 14px;outline:none}
+  .dl-row input:focus{border-color:rgba(227,170,94,.55)}
+  .dl-row button{background:var(--amber);color:#1d1407;border-radius:14px;font-size:15px;font-weight:700;padding:13px 20px;white-space:nowrap}
+  .dl-row button:disabled{opacity:.55}
+  .api-note{display:none;font-size:13.5px;line-height:1.55;color:#e8b4a4;background:rgba(224,122,99,.09);
+    border:1px solid rgba(224,122,99,.28);border-radius:14px;padding:11px 14px}
+  .api-note.show{display:block}
+  .dl-list-card{display:flex;flex-direction:column}
+  .dl-list{overflow-y:auto;scrollbar-width:none;flex:1;min-height:0;margin-top:8px}
+  .dl-list::-webkit-scrollbar{display:none}
+  .dl-item{padding:13px 2px;border-bottom:1px solid var(--line)}
+  .dl-item:last-child{border-bottom:none}
+  .dl-item .t{font-size:15.5px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dl-item .s{color:var(--muted);font-size:13px;margin-top:3px}
+  .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--amber);transition:width .5s}
+  .dl-empty{color:var(--muted);font-size:15.5px;line-height:1.6;padding:14px 0}
 
-  /* rooms page */
-  .rooms-big { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; }
-  .rooms-big .room { padding: clamp(16px, 3vh, 26px); border-radius: 22px; }
-  .rooms-big .room .ic { width: 30px; height: 30px; }
-  .rooms-big .room .name { font-size: clamp(18px, 3vh, 24px); font-weight: 550; }
-  .rooms-big .room .state { font-size: 14px; }
+  /* ---------- cameras ---------- */
+  .cams{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+  .cam{border-radius:var(--r);overflow:hidden;position:relative;border:1px solid var(--line);
+    background:linear-gradient(155deg,#1a2027,#0c0f12 75%);min-height:0;min-width:0}
+  .cam.main{grid-row:span 2}
+  .cam img.stream{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  .cam.streaming img.stream{display:block}
+  .cam .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;color:rgba(255,255,255,.45);text-align:center;padding:16px}
+  .cam.streaming .ph{display:none}
+  .cam .ph .ic{width:46px;height:46px}
+  .cam .ph span{font-size:14px;line-height:1.5;max-width:30ch}
+  .cam .tag{position:absolute;left:16px;bottom:14px;display:flex;align-items:center;gap:9px;
+    background:rgba(8,10,12,.62);border:1px solid rgba(255,255,255,.14);border-radius:99px;
+    padding:7px 13px;font-size:14px;font-weight:650;backdrop-filter:blur(8px)}
+  .cam .live{position:absolute;right:16px;top:14px;font-size:10.5px;font-weight:800;letter-spacing:1.8px;
+    color:rgba(255,255,255,.5);background:rgba(8,10,12,.55);border-radius:99px;padding:6px 11px}
+  .cam.streaming .live{color:#ff8a76}
+  .cam.streaming .live::before{content:"● ";animation:blink 1.8s infinite}
+  @keyframes blink{50%{opacity:.15}}
 
-  /* vacuum page */
-  .vac { height: 100%; display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
-  .vac-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
-  .vac-main .ring { width: clamp(160px, 32vh, 240px); height: clamp(160px, 32vh, 240px); }
-  .vac-main .ring .core b { font-size: 34px; font-weight: 300; }
-  .vac-main h3 { font-size: 22px; font-weight: 550; }
-  .vac-main p { color: var(--muted); font-size: 15px; margin-top: -8px; }
-  .vac-rooms { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 11px; height: calc(100% - 30px); }
-  .vac-room { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 16px; font: inherit;
-    font-size: 16px; font-weight: 580; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .vac-room .ic { width: 19px; height: 19px; color: var(--muted); }
-  .vac-room:active { transform: scale(.97); }
-  .vac-room.active { background: var(--amber); border-color: var(--amber); color: #1a1408; }
-  .vac-room.active .ic { color: #1a1408; }
-  .vac-room.stop { color: #d98a7e; }
-  .vac-room.all { border-color: rgba(232,178,92,.45); color: var(--amber); }
-  .vac-room.all .ic { color: var(--amber); }
+  .toast{position:fixed;left:50%;bottom:104px;z-index:20;max-width:92vw;text-align:center;
+    background:rgba(26,29,35,.97);border:1px solid rgba(255,255,255,.16);color:var(--text);
+    padding:13px 26px;border-radius:99px;font-size:15.5px;font-weight:550;
+    opacity:0;visibility:hidden;transform:translate(-50%,18px);
+    transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s;
+    pointer-events:none;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .3s ease}
 
-  /* cameras */
-  .cams { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
-  .cam { border-radius: 22px; overflow: hidden; position: relative; cursor: pointer; border: 1px solid var(--line); background: var(--panel); }
-  .cam .view { position: absolute; inset: 0; opacity: .85; }
-  .cam img.stream { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
-  .cam.streaming img.stream { display: block; }
-  .cam.streaming .ic { display: none; }
-  .cam:nth-child(1) .view { background: linear-gradient(155deg, #24352c, #0e1511 75%); }
-  .cam:nth-child(2) .view { background: linear-gradient(155deg, #2e2a3d, #131118 75%); }
-  .cam:nth-child(3) .view { background: linear-gradient(155deg, #3d3021, #171208 75%); }
-  .cam:nth-child(4) .view { background: linear-gradient(155deg, #22333d, #0d1418 75%); }
-  .cam .ic { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; color: rgba(255,255,255,.35); }
-  .cam .label { position: absolute; left: 18px; bottom: 16px; font-size: 16px; font-weight: 620; }
-  .cam .sub { position: absolute; left: 18px; bottom: 38px; color: rgba(255,255,255,.55); font-size: 12.5px; }
-  .cam .live { position: absolute; right: 18px; top: 16px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.8px; color: #e06c5b; }
-  .cam .live::before { content: "● "; animation: blink 1.8s infinite; }
-  .cam.offline .view { background: #050607; }
-  .cam.offline .live { color: rgba(255,255,255,.42); }
-  .cam.offline .live::before { animation: none; }
-  .cam .novideo { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.58);
-    font-size: clamp(17px, 2.6vh, 24px); font-weight: 750; letter-spacing: 2.5px; }
-  @keyframes blink { 50% { opacity: .15; } }
+  /* ---------- small height (1024x600 etc.) ---------- */
+  @media (max-height:640px){
+    header{padding-top:9px;padding-bottom:5px}
+    .brand .mark{width:32px;height:32px;border-radius:10px}
+    .tabbar button{padding:6px 18px}
+    .tabbar button .ic{width:19px;height:19px}
+    .page{padding-bottom:10px}
+    .hero .clock{font-size:clamp(58px,15vh,92px)}
+    .hero .summary{margin-top:8px}
+    .svc{padding:10px 12px}
+    .mlink{min-height:96px}
+    .room .ric{width:44px;height:44px}
+    .qlink{flex-direction:row;align-items:center;padding:10px 14px;gap:11px}
+    .qlink span{display:none}
+    .qlink b{font-size:14.5px}
+    .mic{width:96px;height:96px}
+    .mic .ic{width:40px;height:40px}
+  }
 
-  /* day page */
-  .day { height: 100%; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
-  .day-item { display: flex; gap: 18px; padding: clamp(10px, 1.9vh, 16px) 2px; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .day-item:last-child { border-bottom: none; }
-  .day-item time { color: var(--amber); font-weight: 650; font-variant-numeric: tabular-nums; flex: 0 0 54px; font-size: 15px; }
-  .day-item b { display: block; font-size: 16.5px; font-weight: 600; }
-  .day-item span { color: var(--muted); font-size: 13.5px; }
-  .note { font-size: clamp(19px, 3.4vh, 28px); font-weight: 350; line-height: 1.5; }
-  .note b { font-weight: 620; }
-
-
-  /* shopping page */
-  .shop { height: 100%; display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
-  .shop-list { overflow-y: auto; scrollbar-width: none; height: calc(100% - 30px); }
-  .shop-list::-webkit-scrollbar { display: none; }
-  .shop-cat { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); margin: 16px 0 4px; }
-  .shop-cat:first-child { margin-top: 0; }
-  .shop-item { display: flex; align-items: center; gap: 14px; padding: 11px 2px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; }
-  .shop-item:last-child { border-bottom: none; }
-  .shop-item .box { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,.3); flex: 0 0 auto; display: grid; place-items: center; color: #1a1408; font-size: 15px; font-weight: 800; transition: all .2s; }
-  .shop-item.done .box { background: var(--amber); border-color: var(--amber); }
-  .shop-item.done .name { color: var(--faint); text-decoration: line-through; }
-  .shop-item .name { font-size: 17px; font-weight: 550; }
-  .shop-empty { color: var(--muted); font-size: 16px; line-height: 1.6; padding: 8px 0; }
-  .shop-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
-  .mic { width: clamp(110px, 20vh, 150px); height: clamp(110px, 20vh, 150px); border-radius: 50%; border: 1px solid rgba(232,178,92,.5);
-    background: radial-gradient(circle at 35% 30%, rgba(232,178,92,.35), rgba(232,178,92,.08) 70%);
-    color: var(--amber); cursor: pointer; display: grid; place-items: center; transition: all .2s; }
-  .mic .ic { width: 52px; height: 52px; }
-  .mic:active { transform: scale(.95); }
-  .mic.listening { background: var(--amber); color: #1a1408; animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 22px rgba(232,178,92,.12); } }
-  .shop-hint { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 30ch; }
-  .shop-heard { color: var(--text); font-size: 16px; font-weight: 600; min-height: 24px; }
-
-
-  .shop-add { display: flex; gap: 8px; width: 100%; max-width: 340px; }
-  .shop-add input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px;
-    color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px; outline: none; }
-  .shop-add input:focus { border-color: rgba(232,178,92,.55); }
-  .shop-add button { border: none; border-radius: 14px; background: var(--amber); color: #1a1408;
-    font: inherit; font-size: 15px; font-weight: 700; padding: 12px 18px; cursor: pointer; }
-
-  .toast { position: fixed; left: 50%; bottom: 40px; z-index: 20; max-width: 92vw; text-align: center;
-    background: rgba(24,25,30,.97); border: 1px solid rgba(255,255,255,.16); color: var(--text);
-    padding: 13px 26px; border-radius: 99px; font-size: 15.5px; font-weight: 550;
-    opacity: 0; visibility: hidden; transform: translate(-50%, 18px);
-    transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
-    pointer-events: none; box-shadow: 0 18px 44px rgba(0,0,0,.55); }
-  .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .3s ease, transform .3s ease; }
-
-  @media (max-width: 820px) {
-    nav { display: none; }
-    .weather .d { display: none; }
-    .home, .vac, .day, .shop { grid-template-columns: 1fr; }
-    .shop { grid-template-rows: 1.6fr 1fr; }
-    .mic { width: 84px; height: 84px; }
-    .mic .ic { width: 38px; height: 38px; }
-    .home { grid-template-rows: auto 1fr; }
-    .hero .summary { display: none; }
-    .hero .greet { font-size: 27px; }
-    .scenes { grid-template-columns: repeat(4, 1fr); }
-    .scene { padding: 10px 4px 9px; }
-    .scene b { font-size: 12px; }
-    .home-right { grid-template-rows: 1.5fr 1fr; gap: 12px; }
-    .rooms-big { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
-    .vac { grid-template-rows: auto 1fr; }
-    .vac-main { flex-direction: row; text-align: left; padding: 14px 18px; }
-    .vac-main .ring { width: 84px; height: 84px; }
-    .vac-main .ring .core b { font-size: 19px; }
-    .day { grid-template-rows: 1.2fr 1fr; }
-    .note { font-size: 18px; }
+  /* ---------- phone ---------- */
+  @media (max-width:820px){
+    .brand span{display:none}
+    .srv-pill{font-size:12px;padding:7px 11px}
+    .tabbar{justify-self:stretch;margin:0 10px max(10px,env(safe-area-inset-bottom))}
+    .tabbar button{flex:1;padding:7px 2px;font-size:10.5px}
+    .page{padding:6px 14px 10px}
+    .home{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px}
+    .hero{padding:16px 18px}
+    .hero .clock{font-size:58px}
+    .hero .date{font-size:15px}
+    .hero .summary{display:none}
+    .home-right{gap:12px}
+    .links{grid-template-columns:repeat(4,1fr)}
+    .qlink{padding:11px 8px;align-items:center;text-align:center;gap:5px}
+    .qlink b{font-size:12.5px}
+    .qlink span{display:none}
+    .svc{padding:11px 12px;gap:9px}
+    .svc .ic{display:none}
+    .svc b{font-size:13.5px}
+    .rooms-grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:11px}
+    .room{padding:15px}
+    .room .ric{width:42px;height:42px;border-radius:13px}
+    .room .ric .ic{width:22px;height:22px}
+    .room h3{font-size:17px}
+    .room p{display:none}
+    .page-head p{font-size:13px}
+    .ha-btn{padding:10px 14px;font-size:13.5px}
+    .shop{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px}
+    .shop-side{order:-1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 14px;padding:14px}
+    .mic{width:58px;height:58px}
+    .mic .ic{width:26px;height:26px}
+    .shop-heard{flex:1;text-align:left;min-width:120px;font-size:14px}
+    .shop-add{max-width:none;flex:1 1 100%}
+    .shop-hint{display:none}
+    .media{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px}
+    .media-left{gap:12px}
+    .mlink{min-height:0;padding:14px}
+    .mlink b{font-size:16.5px}
+    .mlink .desc{display:none}
+    .dl-form-card{padding:14px}
+    .dl-form-card p{display:none}
+    .cams{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:11px}
+    .cam.main{grid-row:auto}
+    .toast{bottom:96px}
   }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <div class="clock" id="clock">--:--</div>
-    <div class="date" id="date"></div>
+  <div class="brand">
+    <div class="mark" id="brandMark"></div>
+    <div><b>Дом</b><span id="headDate"></span></div>
   </div>
-  <nav id="nav"></nav>
-  <div class="weather">
-    <div class="t">14°</div>
-    <div class="d">ясно · завтра 21° и солнце</div>
-  </div>
+  <div class="srv-pill"><i class="dot" id="srvDot"></i><span id="srvPill">Проверяю сервер…</span></div>
 </header>
 
 <main class="pager" id="pager">
+  <!-- Дом -->
   <section class="page">
     <div class="home">
       <div class="card hero">
-        <div>
-          <div class="label">От Muse</div>
-          <div class="greet" id="greet">Доброй ночи</div>
-          <div class="summary">Свет горит в <b>гостиной, кухне и коридоре</b>. Dreame заряжен и ждёт на базе. Дома всё спокойно.</div>
-        </div>
-        <div class="scenes" id="scenes"></div>
+        <div class="greet" id="greet">Добрый вечер</div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="date" id="date"></div>
+        <div class="summary" id="homeSummary">Проверяю домашний сервер…</div>
       </div>
       <div class="home-right">
         <div class="card">
-          <div class="label">Свет</div>
-          <div class="rooms-mini" id="miniRooms"></div>
+          <div class="label">Домашний сервер</div>
+          <div class="svc-grid" id="svcGrid"></div>
+          <div class="disk-row"><span>Свободно на диске</span><b id="diskFree">—</b></div>
+          <div class="srv-note" id="srvNote">Сервер недоступен. Проверь, что на этом устройстве включён Tailscale, — панель ходит к серверу через него.</div>
         </div>
-        <div class="card">
-          <div class="label">Dreame</div>
-          <div class="vac-mini">
-            <div class="ring" id="miniRing"><div class="core"><b id="miniPct">100%</b><span>батарея</span></div></div>
-            <div>
-              <h3 id="vacMiniTitle">На базе, заряжен</h3>
-              <p id="vacMiniSub">Смахни к экрану пылесоса, чтобы отправить убирать по комнатам.</p>
-            </div>
-          </div>
+        <div class="card links-card">
+          <div class="label">Быстрый доступ</div>
+          <div class="links" id="quickLinks"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="page"><div class="rooms-big" id="roomsGrid"></div></section>
-
+  <!-- Комнаты -->
   <section class="page">
-    <div class="vac">
-      <div class="card vac-main">
-        <div class="ring" id="vacRing"><div class="core"><b id="vacPct">100%</b><span>батарея</span></div></div>
+    <div class="rooms-wrap">
+      <div class="page-head">
         <div>
-          <h3 id="vacTitle">На базе, заряжен</h3>
-          <p id="vacSub">Контейнер пуст · фильтр в порядке</p>
+          <h2>Комнаты</h2>
+          <p>Устройства появятся здесь вечером, когда добавим их в Home Assistant.</p>
         </div>
+        <a class="ha-btn" href="http://100.88.106.79:8123" target="_blank" rel="noopener"><span data-ic="sliders"></span>Home Assistant</a>
       </div>
-      <div class="card">
-        <div class="label">Убрать комнату</div>
-        <div class="vac-rooms" id="vacRooms"></div>
-      </div>
+      <div class="rooms-grid" id="roomsGrid"></div>
     </div>
   </section>
 
-  <section class="page"><div class="cams" id="camsGrid"></div></section>
-
-
+  <!-- Покупки -->
   <section class="page">
     <div class="shop">
-      <div class="card">
-        <div class="label">Покупки</div>
+      <div class="card shop-list-card">
+        <div class="shop-head">
+          <div class="label">Покупки</div>
+          <button class="clear-done" id="clearDone">Убрать купленное</button>
+        </div>
         <div class="shop-list" id="shopList"></div>
       </div>
       <div class="card shop-side">
         <button class="mic" id="micBtn" aria-label="Добавить голосом"></button>
         <div class="shop-heard" id="shopHeard"></div>
-        <div class="shop-add"><input id="shopInput" placeholder="Или напиши: кофе, чипсы" autocomplete="off"><button id="shopAddBtn">Добавить</button></div>
+        <div class="shop-add">
+          <input id="shopInput" placeholder="Напиши: кофе, чипсы" autocomplete="off">
+          <button id="shopAddBtn">Добавить</button>
+        </div>
         <div class="shop-hint">Нажми и скажи: «добавь колбаса, сыр, кофе и капуста». Нажми на пункт, чтобы отметить купленное.</div>
       </div>
     </div>
   </section>
 
+  <!-- Медиа -->
   <section class="page">
-    <div class="day">
-      <div class="card">
-        <div class="label">Ближайшее</div>
-        <div>
-          <div class="day-item"><time>07:43</time><div><b>Написать в Arkia в WhatsApp</b><span>подтверждение багажа Миры</span></div></div>
-          <div class="day-item"><time>17:10</time><div><b>Напоминание про Airbnb</b><span>бесплатная отмена до 23 декабря, 14:00</span></div></div>
-          <div class="day-item"><time>19:00</time><div><b>Ночная смена</b><span>до 07:00</span></div></div>
-          <div class="day-item"><time>28.12</time><div><b>Тбилиси</b><span>вылет 18:15, терминал 1</span></div></div>
+    <div class="media">
+      <div class="media-left">
+        <div class="media-links">
+          <a class="card mlink" href="http://100.88.106.79:8096" target="_blank" rel="noopener">
+            <span data-ic="film"></span><b>Jellyfin</b><span class="desc">Фильмы и сериалы на телевизорах</span>
+          </a>
+          <a class="card mlink" href="http://100.88.106.79:8080" target="_blank" rel="noopener">
+            <span data-ic="download"></span><b>qBittorrent</b><span class="desc">Торренты на домашнем сервере</span>
+          </a>
+        </div>
+        <div class="card dl-form-card">
+          <h3>Скачать по ссылке</h3>
+          <p>Вставь ссылку на YouTube или прямую ссылку на файл — сервер скачает её в медиатеку Jellyfin.</p>
+          <div class="dl-row">
+            <input id="dlInput" placeholder="https://…" autocomplete="off" inputmode="url">
+            <button id="dlBtn">Скачать</button>
+          </div>
+          <div class="api-note" id="dlNote">Сервер недоступен. Для загрузок нужен включённый Tailscale на этом устройстве.</div>
         </div>
       </div>
-      <div class="card">
-        <div class="label">От Muse</div>
-        <div class="note">Здесь я буду выводить <b>ответы, погоду и напоминания</b>. Спроси меня с телефона — ответ появится на этой стене.</div>
+      <div class="card dl-list-card">
+        <div class="shop-head">
+          <div class="label">Загрузки</div>
+          <button class="clear-done" id="dlRefresh">Обновить</button>
+        </div>
+        <div class="dl-list" id="dlList"><div class="dl-empty">Загружаю список…</div></div>
       </div>
     </div>
   </section>
+
+  <!-- Камеры -->
+  <section class="page">
+    <div class="cams" id="camsGrid"></div>
+  </section>
 </main>
 
-<div class="dots" id="dots"></div>
+<nav class="tabbar" id="tabbar"></nav>
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const ICONS = {
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
-  film: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>',
-  door: '<path d="M5 21V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1" fill="currentColor"/>',
-  sofa: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M5 20v1M19 20v1"/>',
-  kitchen: '<path d="M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10"/><path d="M18 3c-2 0-3 3-3 6 0 2 1 3 3 3v9M18 3v18"/>',
-  bed: '<path d="M3 18v-8M3 14h18v4M3 16h18"/><circle cx="7.5" cy="11.5" r="1.8"/><path d="M21 14v-2a2 2 0 0 0-2-2H11v4"/>',
-  bear: '<circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="12" cy="12" r="6.5"/><circle cx="9.8" cy="11" r=".6" fill="currentColor"/><circle cx="14.2" cy="11" r=".6" fill="currentColor"/><path d="M10.5 15c.9.7 2.1.7 3 0"/>',
-  bath: '<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 21l-1 1M17 21l1 1"/>',
-  hall: '<path d="M4 21h16M6 21V8l6-5 6 5v13"/><path d="M10 21v-6h4v6"/>',
-  home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>',
-  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
-  cam: '<rect x="3" y="7" width="13" height="11" rx="3"/><path d="M16 11l5-3v9l-5-3"/>',
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+  sofa:'<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M5 20v1M19 20v1"/>',
+  kitchen:'<path d="M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10"/><path d="M18 3c-2 0-3 3-3 6 0 2 1 3 3 3v9M18 3v18"/>',
+  bed:'<path d="M3 18v-8M3 14h18v4M3 16h18"/><circle cx="7.5" cy="11.5" r="1.8"/><path d="M21 14v-2a2 2 0 0 0-2-2H11v4"/>',
+  bear:'<circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="12" cy="12" r="6.5"/><circle cx="9.8" cy="11" r=".6" fill="currentColor"/><circle cx="14.2" cy="11" r=".6" fill="currentColor"/><path d="M10.5 15c.9.7 2.1.7 3 0"/>',
+  bath:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 21l-1 1M17 21l1 1"/>',
+  cart:'<path d="M3 4h2l2.4 12.2A2 2 0 0 0 9.4 18h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>',
+  cam:'<rect x="3" y="7" width="13" height="11" rx="3"/><path d="M16 11l5-3v9l-5-3"/>',
+  sliders:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
+  server:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><circle cx="8" cy="7.5" r=".8" fill="currentColor"/><circle cx="8" cy="16.5" r=".8" fill="currentColor"/>',
+  download:'<path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  trash:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/>',
+  arrow:'<path d="M5 12h14M14 6l6 6-6 6"/>',
+  rooms:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
 };
-const icon = n => `<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+const icon = n => `<svg class="ic" viewBox="0 0 24 24">${ICONS[n] || ""}</svg>`;
+document.querySelectorAll("[data-ic]").forEach(el => el.innerHTML = icon(el.dataset.ic));
+document.getElementById("brandMark").innerHTML = icon("home");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const pages = ["Дом", "Комнаты", "Пылесос", "Камеры", "Покупки", "День"];
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ================= навигация / свайп ================= */
+const PAGES = [
+  { id:"home",  name:"Дом",     icon:"home" },
+  { id:"rooms", name:"Комнаты", icon:"rooms" },
+  { id:"shop",  name:"Покупки", icon:"cart" },
+  { id:"media", name:"Медиа",   icon:"film" },
+  { id:"cams",  name:"Камеры",  icon:"cam" },
+];
 const pager = document.getElementById("pager");
-const nav = document.getElementById("nav");
-const dots = document.getElementById("dots");
-nav.innerHTML = pages.map((p, i) => `<button data-i="${i}">${p}</button>`).join("");
-dots.innerHTML = pages.map((_, i) => `<i data-i="${i}"></i>`).join("");
-function goTo(i) { pager.scrollTo({ left: i * pager.clientWidth, behavior: "smooth" }); }
-nav.querySelectorAll("button").forEach(b => b.onclick = () => goTo(+b.dataset.i));
-dots.querySelectorAll("i").forEach(d => d.onclick = () => goTo(+d.dataset.i));
-function syncNav() {
-  const i = Math.round(pager.scrollLeft / pager.clientWidth);
-  nav.querySelectorAll("button").forEach((b, j) => b.classList.toggle("active", i === j));
-  dots.querySelectorAll("i").forEach((d, j) => d.classList.toggle("active", i === j));
+const tabbar = document.getElementById("tabbar");
+tabbar.innerHTML = PAGES.map((p,i) =>
+  `<button data-i="${i}">${icon(p.icon)}<span>${p.name}</span></button>`).join("");
+let currentPage = -1;
+function goTo(i, instant){
+  pager.scrollTo({ left:i * pager.clientWidth, behavior: instant ? "auto" : "smooth" });
 }
-pager.addEventListener("scroll", () => requestAnimationFrame(syncNav), { passive: true });
-syncNav();
-
-const roomsData = [
-  { name: "Гостиная", icon: "sofa", on: true, temp: "23°" },
-  { name: "Кухня", icon: "kitchen", on: true, temp: "24°" },
-  { name: "Спальня", icon: "bed", on: false, temp: "21°" },
-  { name: "Детская", icon: "bear", on: false, temp: "22°" },
-  { name: "Ванная", icon: "bath", on: false, temp: "25°" },
-  { name: "Коридор", icon: "hall", on: true, temp: "22°" },
-];
-function roomTile(r, i, withTemp) {
-  return `<div class="room ${r.on ? "on" : ""}" data-room="${i}">
-    <div class="top">${icon(r.icon)}<div class="pill"></div></div>
-    <div><div class="name">${r.name}</div>
-    <div class="state">${r.on ? "Включено" : "Выключено"}${withTemp ? " · " + r.temp : ""}</div></div>
-  </div>`;
-}
-function renderRooms() {
-  document.getElementById("miniRooms").innerHTML = roomsData.map((r, i) => roomTile(r, i, false)).join("");
-  document.getElementById("roomsGrid").innerHTML = roomsData.map((r, i) => roomTile(r, i, true)).join("");
-  document.querySelectorAll("[data-room]").forEach(el => el.onclick = () => {
-    const r = roomsData[+el.dataset.room];
-    r.on = !r.on;
-    renderRooms();
-    toast(`${r.name}: свет ${r.on ? "включён" : "выключен"}`);
-  });
-}
-renderRooms();
-
-const sceneDefs = [
-  { id: "morning", icon: "sun", name: "Утро" },
-  { id: "movie", icon: "film", name: "Кино" },
-  { id: "away", icon: "door", name: "Ухожу" },
-  { id: "night", icon: "moon", name: "Ночь" },
-];
-document.getElementById("scenes").innerHTML = sceneDefs.map(s =>
-  `<button class="scene" data-scene="${s.id}">${icon(s.icon)}<b>${s.name}</b></button>`).join("");
-const scenes = {
-  morning: () => { roomsData.forEach(r => r.on = ["Кухня","Ванная","Коридор"].includes(r.name)); return "Доброе утро. Свет на кухне и в ванной включён"; },
-  movie:   () => { roomsData.forEach(r => r.on = r.name === "Гостиная"); return "Режим кино: свет только в гостиной"; },
-  away:    () => { roomsData.forEach(r => r.on = false); return "Всё выключено. Хорошего дня"; },
-  night:   () => { roomsData.forEach(r => r.on = false); return "Спокойной ночи. Дом спит"; },
-};
-document.querySelectorAll(".scene").forEach(btn => btn.onclick = () => {
-  toast(scenes[btn.dataset.scene]());
-  renderRooms();
-});
-
-const vacRooms = [
-  { name: "Кухня", icon: "kitchen" }, { name: "Гостиная", icon: "sofa" },
-  { name: "Детская", icon: "bear" }, { name: "Спальня", icon: "bed" },
-  { name: "Коридор", icon: "hall" }, { name: "Ванная", icon: "bath" },
-];
-const vacEl = document.getElementById("vacRooms");
-vacEl.innerHTML = vacRooms.map(r =>
-  `<button class="vac-room" data-room="${r.name}">${icon(r.icon)}${r.name}</button>`).join("")
-  + `<button class="vac-room all" data-room="Вся квартира">${icon("home")}Вся квартира</button>`
-  + `<button class="vac-room stop" id="vacStop">${icon("stop")}На базу</button>`;
-let vacTimer = null;
-vacEl.querySelectorAll("[data-room]").forEach(btn => btn.onclick = () => startVac(btn));
-document.getElementById("vacStop").onclick = stopVac;
-
-function setVac(title, sub, pct) {
-  document.getElementById("vacTitle").textContent = title;
-  document.getElementById("vacSub").textContent = sub;
-  document.getElementById("vacMiniTitle").textContent = title;
-  document.getElementById("vacMiniSub").textContent = sub;
-  const batt = 100 - Math.round(pct / 4);
-  document.getElementById("vacPct").textContent = batt + "%";
-  document.getElementById("miniPct").textContent = batt + "%";
-  document.getElementById("vacRing").style.setProperty("--p", pct + "%");
-  document.getElementById("miniRing").style.setProperty("--p", pct + "%");
-}
-function startVac(btn) {
-  clearInterval(vacTimer);
-  vacEl.querySelectorAll(".vac-room").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  const room = btn.dataset.room;
-  let p = 0;
-  toast(`Dreame поехал убирать: ${room.toLowerCase()}`);
-  vacTimer = setInterval(() => {
-    p = Math.min(100, p + 2);
-    setVac(`Убирает: ${room.toLowerCase()}`, `Готово ${p}%`, p);
-    if (p >= 100) {
-      clearInterval(vacTimer);
-      vacEl.querySelectorAll(".vac-room").forEach(c => c.classList.remove("active"));
-      setVac("Уборка закончена", "Возвращается на базу", 100);
-    }
-  }, 220);
-}
-function stopVac() {
-  clearInterval(vacTimer);
-  vacEl.querySelectorAll(".vac-room").forEach(c => c.classList.remove("active"));
-  setVac("Возвращается на базу", "Батарея 96%", 100);
-  toast("Dreame возвращается на базу");
-}
-
-const camsData = [
-  { name: "Camera 01", channel: 1, sub: "Дача · нет сигнала", badge: "NO VIDEO", offline: true },
-  { name: "Camera 02", channel: 2, sub: "Дача · сервис камер не подключён", badge: "READY" },
-  { name: "Camera 03", channel: 3, sub: "Дача · сервис камер не подключён", badge: "READY" },
-  { name: "Camera 04", channel: 4, sub: "Дача · сервис камер не подключён", badge: "READY" },
-];
-document.getElementById("camsGrid").innerHTML = camsData.map(c =>
-  `<div class="cam${c.offline ? " offline" : ""}" data-name="${c.name}" data-channel="${c.channel}"><div class="view"></div><img class="stream" alt="">
-     ${c.offline ? `<div class="novideo">NO VIDEO</div>` : icon("cam")}
-     <div class="live">${c.badge}</div><div class="sub">${c.sub}</div>
-     <div class="label">${c.name}</div></div>`).join("");
-document.querySelectorAll(".cam").forEach(el => el.onclick = () =>
-  toast(el.dataset.name === "Camera 01"
-    ? "Camera 01: регистратор не получает сигнал"
-    : `${el.dataset.name}: ${el.querySelector(".sub").textContent}`));
-
-// Прямое подключение к закрытому сервису камер (без Home Assistant).
-// Адрес задаётся один раз: ?camera_api=https://...&camera_token=...
-// и запоминается на планшете. Пароль Hik-Connect сюда не попадает.
-const camParams = new URLSearchParams(location.search);
-if (camParams.get("camera_api")) localStorage.setItem("camera_api", camParams.get("camera_api"));
-if (camParams.get("camera_token")) localStorage.setItem("camera_token", camParams.get("camera_token"));
-const CAMERA_API = (localStorage.getItem("camera_api") || "").replace(/\/$/, "");
-const CAMERA_TOKEN = localStorage.getItem("camera_token") || "";
-async function connectCameras() {
-  if (!CAMERA_API) return;
-  const q = CAMERA_TOKEN ? `?token=${encodeURIComponent(CAMERA_TOKEN)}` : "";
-  try {
-    const res = await fetch(`${CAMERA_API}/api/status${q}`, { cache: "no-store" });
-    const st = await res.json();
-    document.querySelectorAll(".cam").forEach(el => {
-      const ch = +el.dataset.channel;
-      if (ch === 1) return;
-      const sub = el.querySelector(".sub"), badge = el.querySelector(".live");
-      if (!st.connected) {
-        sub.textContent = "Дача · сервис не вошёл в Hik-Connect";
-        badge.textContent = "ERROR";
-        return;
-      }
-      sub.textContent = "Дача · живой поток";
-      badge.textContent = "LIVE";
-      const img = el.querySelector("img.stream");
-      img.onload = () => el.classList.add("streaming");
-      img.onerror = () => { el.classList.remove("streaming"); badge.textContent = "RETRY"; };
-      img.src = `${CAMERA_API}/api/cameras/${ch}/mjpeg${q}`;
-    });
-  } catch (e) {
-    document.querySelectorAll(".cam .sub").forEach((sub, i) => {
-      if (i > 0) sub.textContent = "Дача · сервис камер недоступен";
-    });
+tabbar.querySelectorAll("button").forEach(b => b.onclick = () => goTo(+b.dataset.i));
+function syncNav(){
+  if (!pager.clientWidth) return;
+  const i = Math.max(0, Math.min(PAGES.length-1, Math.round(pager.scrollLeft / pager.clientWidth)));
+  tabbar.querySelectorAll("button").forEach((b,j) => b.classList.toggle("active", i === j));
+  if (i !== currentPage){
+    const prev = currentPage; currentPage = i;
+    history.replaceState(null, "", "#" + PAGES[i].id);
+    onPageChange(i, prev);
   }
 }
-connectCameras();
+let scrollRaf = false;
+pager.addEventListener("scroll", () => {
+  if (scrollRaf) return; scrollRaf = true;
+  requestAnimationFrame(() => { scrollRaf = false; syncNav(); });
+}, { passive:true });
+window.addEventListener("resize", () => { goTo(Math.max(0,currentPage), true); syncNav(); });
+function onPageChange(i){
+  // Камеры: потоки живут только на своём экране
+  if (PAGES[i].id === "cams") startCameras(); else stopCameras();
+  // Медиа: список загрузок обновляется только на своём экране
+  if (PAGES[i].id === "media") startDownloads(); else stopDownloads();
+}
 
+/* ================= часы ================= */
+function tick(){
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
+  const d = now.toLocaleDateString("ru-RU", { weekday:"long", day:"numeric", month:"long" });
+  document.getElementById("date").textContent = d;
+  document.getElementById("headDate").textContent = d;
+  const h = now.getHours();
+  document.getElementById("greet").textContent =
+    h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
+}
+tick(); setInterval(tick, 10000);
 
-// ---- Покупки: голос + список на устройстве ----
-// Распознавание речи — встроенное в браузер (Web Speech API), бесплатно,
-// без ключей и нейронок. Разбор фразы — простые правила ниже.
-// Синхронизация с Apple Reminders появится, когда встанет домашний
-// сервер на ноутбуке: страница будет слать список ему, а он — в телефон.
+/* ================= статус сервера ================= */
+// Панель раздаётся и с GitHub Pages, и локально с самого сервера (hub, порт 8888).
+// С сервера ходим относительными путями — работает без Tailscale Serve;
+// с github.io — абсолютным https-адресом (заработает после включения Serve).
+const API = (location.hostname === "100.88.106.79" ||
+             location.hostname === "homeserver.tail3b56f9.ts.net")
+  ? "" : "https://homeserver.tail3b56f9.ts.net";
+const SERVICES = [
+  { key:"homeassistant", name:"Home Assistant", icon:"sliders" },
+  { key:"jellyfin",      name:"Jellyfin",       icon:"play" },
+  { key:"qbittorrent",   name:"qBittorrent",    icon:"download" },
+  { key:"cameras",       name:"Камеры дачи",    icon:"cam" },
+];
+const svcGrid = document.getElementById("svcGrid");
+svcGrid.innerHTML = SERVICES.map(s =>
+  `<div class="svc">${icon(s.icon)}<div><b>${s.name}</b><span data-svc-state="${s.key}">проверяю…</span></div>
+   <i class="dot" data-svc-dot="${s.key}"></i></div>`).join("");
+
+async function fetchJson(url, opts, timeoutMs = 7000){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try{
+    const res = await fetch(url, { ...opts, signal: ctl.signal, cache:"no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json().catch(() => ({}));
+  } finally { clearTimeout(t); }
+}
+
+async function refreshStatus(){
+  const pill = document.getElementById("srvPill"), dot = document.getElementById("srvDot");
+  const note = document.getElementById("srvNote"), summary = document.getElementById("homeSummary");
+  try{
+    const st = await fetchJson(API + "/api/status");
+    const svc = (st && typeof st.services === "object" && st.services) || {};
+    let up = 0;
+    SERVICES.forEach(s => {
+      const v = svc[s.key];
+      const dEl = svcGrid.querySelector(`[data-svc-dot="${s.key}"]`);
+      const sEl = svcGrid.querySelector(`[data-svc-state="${s.key}"]`);
+      if (v === true){ up++; dEl.className = "dot ok"; sEl.textContent = "работает"; }
+      else if (v === false){ dEl.className = "dot bad"; sEl.textContent = "не отвечает"; }
+      else { dEl.className = "dot"; sEl.textContent = "нет данных"; }
+    });
+    const free = Number(st && st.disk_free_gb);
+    document.getElementById("diskFree").textContent =
+      Number.isFinite(free) ? (free >= 100 ? Math.round(free) : free.toFixed(1)) + " ГБ" : "—";
+    dot.className = "dot ok"; pill.textContent = "Сервер на связи";
+    note.classList.remove("show");
+    summary.innerHTML = up === SERVICES.length
+      ? "Домашний сервер работает, <b>все сервисы на связи</b>. Смахни вбок — там комнаты, покупки, медиа и камеры дачи."
+      : `Сервер на связи, работает сервисов: <b>${up} из ${SERVICES.length}</b>. Подробности — в карточке справа.`;
+  }catch(e){
+    SERVICES.forEach(s => {
+      svcGrid.querySelector(`[data-svc-dot="${s.key}"]`).className = "dot bad";
+      svcGrid.querySelector(`[data-svc-state="${s.key}"]`).textContent = "недоступно";
+    });
+    document.getElementById("diskFree").textContent = "—";
+    dot.className = "dot bad"; pill.textContent = "Сервер недоступен";
+    note.classList.add("show");
+    summary.innerHTML = "Не могу достучаться до домашнего сервера. Скорее всего, на этом устройстве <b>выключен Tailscale</b> — включи его, и статус появится сам.";
+  }
+}
+refreshStatus(); setInterval(refreshStatus, 30000);
+
+/* быстрые ссылки на главном экране */
+const QUICK = [
+  { icon:"sliders", name:"Home Assistant", sub:"умный дом", href:"http://100.88.106.79:8123" },
+  { icon:"play",    name:"Jellyfin",       sub:"кино и сериалы", href:"http://100.88.106.79:8096" },
+  { icon:"cart",    name:"Покупки",        sub:"список на стену", page:"shop" },
+  { icon:"cam",     name:"Камеры дачи",    sub:"живой поток", page:"cams" },
+];
+document.getElementById("quickLinks").innerHTML = QUICK.map((q,i) =>
+  `<button class="qlink" data-q="${i}">${icon(q.icon)}<b>${q.name}</b><span>${q.sub}</span></button>`).join("");
+document.querySelectorAll("[data-q]").forEach(el => el.onclick = () => {
+  const q = QUICK[+el.dataset.q];
+  if (q.page) goTo(PAGES.findIndex(p => p.id === q.page));
+  else window.open(q.href, "_blank", "noopener");
+});
+
+/* ================= комнаты (честный скелет) ================= */
+const ROOMS = [
+  { name:"Гостиная", icon:"sofa",    desc:"Свет, телевизор и пылесос появятся после настройки." },
+  { name:"Кухня",    icon:"kitchen", desc:"Свет и техника — после добавления в Home Assistant." },
+  { name:"Спальня",  icon:"bed",     desc:"Свет и климат — после добавления в Home Assistant." },
+  { name:"Детская",  icon:"bear",    desc:"Комната Миры: свет и датчики появятся позже." },
+  { name:"Ванная",   icon:"bath",    desc:"Свет и вентиляция — после добавления в Home Assistant." },
+];
+document.getElementById("roomsGrid").innerHTML =
+  ROOMS.map(r => `<div class="card room">
+      <div class="ric">${icon(r.icon)}</div>
+      <div><h3>${r.name}</h3><p>${r.desc}</p></div>
+      <div><span class="chip">Скоро</span></div>
+    </div>`).join("") +
+  `<a class="card room ha-card" href="http://100.88.106.79:8123" target="_blank" rel="noopener">
+      <div class="ric">${icon("sliders")}</div>
+      <div><h3>Home Assistant</h3><p>Вечером добавим устройства — и комнаты оживут прямо здесь.</p></div>
+      <div class="go">Открыть ${icon("arrow")}</div>
+    </a>`;
+
+/* ================= покупки (MQTT-синхронизация, как была) ================= */
 const CATS = [
   ["🥛 Молочное", ["молок","сыр","творог","йогурт","кефир","сметан","масло сливоч","сливк","яйц"]],
   ["🍞 Хлеб и выпечка", ["хлеб","батон","булк","лаваш","пит","торт","печень","круассан"]],
@@ -520,71 +596,87 @@ const CATS = [
   ["🍿 Снеки", ["чипс","сухарик","попкорн","семечк"]],
   ["🧻 Дом и быт", ["бумаг","салфет","мыло","шампун","зубн","порошок","губк","пакет","фольг","плёнк","пленк","подгузник","памперс"]],
 ];
-function categorize(name) {
-  const n = name.toLowerCase();
+function categorize(name){
+  const n = String(name).toLowerCase();
   for (const [cat, keys] of CATS) if (keys.some(k => n.includes(k))) return cat;
   return "🛒 Прочее";
 }
 let shopItems;
-try { shopItems = JSON.parse(localStorage.getItem("shop_items")); } catch (e) { shopItems = null; }
-if (!Array.isArray(shopItems)) {
+try { shopItems = JSON.parse(localStorage.getItem("shop_items")); } catch(e){ shopItems = null; }
+if (!Array.isArray(shopItems)){
   shopItems = [
-    { name: "Молоко", done: false },
-    { name: "Хлеб", done: false },
-    { name: "Бумага кухонная", done: false },
+    { name:"Молоко", done:false },
+    { name:"Хлеб", done:false },
+    { name:"Бумага кухонная", done:false },
   ];
 }
 let shopTs = +(localStorage.getItem("shop_ts") || 0);
 let shopClient = null;
-function saveShop(publish = true) {
+function saveShop(publish = true){
   shopTs = Date.now();
   localStorage.setItem("shop_items", JSON.stringify(shopItems));
   localStorage.setItem("shop_ts", String(shopTs));
-  if (publish && shopClient && shopClient.connected) {
+  if (publish && shopClient && shopClient.connected){
     shopClient.publish("alexdmfilatov/home-shop-9x4k2",
-      JSON.stringify({ ts: shopTs, items: shopItems }), { retain: true });
+      JSON.stringify({ ts: shopTs, items: shopItems }), { retain:true });
   }
 }
-// Живой канал списка: панель, телефон и Muse видят одни данные.
-// Сообщения идут через публичный MQTT-брокер, топик знает только страница.
-try {
+// Живой канал списка: панель, телефон и Muse видят одни данные (публичный MQTT-брокер).
+try{
   shopClient = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
   shopClient.on("connect", () => shopClient.subscribe("alexdmfilatov/home-shop-9x4k2"));
   shopClient.on("message", (topic, payload) => {
-    try {
+    try{
       const data = JSON.parse(payload.toString());
-      if (data.ts > shopTs && Array.isArray(data.items)) {
-        shopItems = data.items;
+      if (data.ts > shopTs && Array.isArray(data.items)){
+        shopItems = data.items.filter(it => it && typeof it.name === "string")
+                               .map(it => ({ name: it.name, done: !!it.done }));
         shopTs = data.ts;
         localStorage.setItem("shop_items", JSON.stringify(shopItems));
         localStorage.setItem("shop_ts", String(shopTs));
         renderShop();
       }
-    } catch (e) {}
+    }catch(e){}
   });
-} catch (e) { /* нет сети — список работает локально */ }
-function renderShop() {
+}catch(e){ /* нет сети — список работает локально */ }
+
+function renderShop(){
   const el = document.getElementById("shopList");
-  if (!shopItems.length) {
-    el.innerHTML = `<div class="shop-empty">Список пуст. Нажми микрофон и скажи, что купить.</div>`;
+  if (!shopItems.length){
+    el.innerHTML = `<div class="shop-empty">Список пуст. Нажми микрофон и скажи, что купить, или напиши справа.</div>`;
     return;
   }
   const groups = {};
-  shopItems.forEach((it, i) => { (groups[categorize(it.name)] ||= []).push([it, i]); });
+  shopItems.forEach((it,i) => { (groups[categorize(it.name)] ||= []).push([it,i]); });
   el.innerHTML = Object.entries(groups).map(([cat, items]) =>
-    `<div class="shop-cat">${cat}</div>` + items.map(([it, i]) =>
+    `<div class="shop-cat">${esc(cat)}</div>` + items.map(([it,i]) =>
       `<div class="shop-item ${it.done ? "done" : ""}" data-shop="${i}">
-         <div class="box">${it.done ? "✓" : ""}</div><div class="name">${it.name}</div></div>`).join("")
+         <div class="box">${it.done ? "✓" : ""}</div>
+         <div class="name">${esc(it.name)}</div>
+         <button class="del" data-del="${i}" aria-label="Удалить">${icon("trash")}</button>
+       </div>`).join("")
   ).join("");
   el.querySelectorAll("[data-shop]").forEach(row => row.onclick = () => {
     const it = shopItems[+row.dataset.shop];
     it.done = !it.done;
     saveShop(); renderShop();
   });
+  el.querySelectorAll("[data-del]").forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    const [gone] = shopItems.splice(+btn.dataset.del, 1);
+    saveShop(); renderShop();
+    toast("Убрал: " + gone.name);
+  });
 }
 renderShop();
+document.getElementById("clearDone").onclick = () => {
+  const before = shopItems.length;
+  shopItems = shopItems.filter(it => !it.done);
+  if (shopItems.length === before){ toast("Купленного в списке нет"); return; }
+  saveShop(); renderShop(); toast("Купленное убрано из списка");
+};
 
-function parseShopPhrase(text) {
+function parseShopPhrase(text){
   let t = " " + text.toLowerCase().replace(/[.!?]/g, " ") + " ";
   const remove = /(^|\s)(убери|удали|вычеркни|не надо|отмени)(\s|$)/.test(t);
   t = t.replace(/(^|\s)(добавь|добавить|купи|купить|нужно|надо|возьми|запиши|в список|покупки|пожалуйста|убери|удали|вычеркни|отмени)(?=\s|$)/g, " ");
@@ -592,25 +684,23 @@ function parseShopPhrase(text) {
     .map(x => x.trim()).filter(x => x.length > 1);
   return { remove, parts: parts.map(x => x[0].toUpperCase() + x.slice(1)) };
 }
-function applyShopPhrase(text) {
+function applyShopPhrase(text){
   const { remove, parts } = parseShopPhrase(text);
-  if (!parts.length) { toast("Не расслышал продукты. Попробуй ещё раз"); return; }
-  if (remove) {
+  if (!parts.length){ toast("Не расслышал продукты. Попробуй ещё раз"); return; }
+  if (remove){
     shopItems = shopItems.filter(it => !parts.some(p => it.name.toLowerCase().includes(p.toLowerCase())));
     toast("Убрал: " + parts.join(", "));
   } else {
     parts.forEach(name => {
       if (!shopItems.some(it => it.name.toLowerCase() === name.toLowerCase()))
-        shopItems.push({ name, done: false });
+        shopItems.push({ name, done:false });
     });
     toast("Добавил: " + parts.join(", "));
   }
   saveShop(); renderShop();
 }
-
-
 const shopInput = document.getElementById("shopInput");
-function submitShopInput() {
+function submitShopInput(){
   const v = shopInput.value.trim();
   if (!v) return;
   applyShopPhrase("добавь " + v);
@@ -620,16 +710,18 @@ document.getElementById("shopAddBtn").onclick = submitShopInput;
 shopInput.addEventListener("keydown", e => { if (e.key === "Enter") submitShopInput(); });
 
 const micBtn = document.getElementById("micBtn");
-micBtn.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+micBtn.innerHTML = icon("mic");
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) {
-  document.getElementById("shopHeard").textContent = "Этот браузер не умеет слушать. Открой панель в Chrome на планшете.";
+if (SR){
+  document.getElementById("shopHeard").textContent = "Нажми микрофон и скажи, что купить";
+} else {
+  document.getElementById("shopHeard").textContent =
+    "Этот браузер не умеет слушать — напиши продукты в поле ниже. Голос работает в Chrome на планшете.";
 }
 micBtn.onclick = () => {
-  if (!SR) { toast("Голосовой ввод работает в Chrome на Android-планшете"); return; }
+  if (!SR){ toast("Голосовой ввод работает в Chrome на Android-планшете"); shopInput.focus(); return; }
   const rec = new SR();
-  rec.lang = "ru-RU";
-  rec.interimResults = false;
+  rec.lang = "ru-RU"; rec.interimResults = false;
   micBtn.classList.add("listening");
   document.getElementById("shopHeard").textContent = "Слушаю…";
   rec.onresult = e => {
@@ -645,36 +737,140 @@ micBtn.onclick = () => {
   rec.start();
 };
 
-let toastTimer;
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+/* ================= медиа: загрузки ================= */
+const dlList = document.getElementById("dlList");
+const dlNote = document.getElementById("dlNote");
+let dlTimer = null;
+const DL_STATUS = {
+  downloading:"скачивается", queued:"в очереди", pending:"в очереди",
+  done:"готово", completed:"готово", finished:"готово",
+  error:"ошибка", failed:"ошибка", paused:"на паузе",
+};
+function renderDownloads(list){
+  if (!list.length){
+    dlList.innerHTML = `<div class="dl-empty">Пока ничего не скачивается. Вставь ссылку слева — и загрузка появится здесь.</div>`;
+    return;
+  }
+  dlList.innerHTML = list.map(d => {
+    const title = d.title || d.name || d.url || "Без названия";
+    const rawStatus = String(d.status || d.state || "").toLowerCase();
+    const status = DL_STATUS[rawStatus] || d.status || d.state || "";
+    let p = Number(d.progress ?? d.percent ?? d.percentage);
+    if (Number.isFinite(p) && p > 0 && p <= 1) p = p * 100;
+    const hasBar = Number.isFinite(p) && p >= 0 && p <= 100;
+    const pct = hasBar ? Math.round(p) : null;
+    return `<div class="dl-item">
+      <div class="t">${esc(title)}</div>
+      <div class="s">${esc(status)}${pct !== null && pct < 100 ? " · " + pct + "%" : ""}</div>
+      ${hasBar ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
+    </div>`;
+  }).join("");
+}
+async function refreshDownloads(){
+  try{
+    const data = await fetchJson(API + "/api/downloads");
+    const list = Array.isArray(data) ? data
+      : Array.isArray(data && data.downloads) ? data.downloads
+      : Array.isArray(data && data.items) ? data.items : [];
+    dlNote.classList.remove("show");
+    renderDownloads(list);
+  }catch(e){
+    dlNote.classList.add("show");
+    dlList.innerHTML = `<div class="dl-empty">Не могу получить список загрузок: сервер недоступен. Проверь, что включён Tailscale.</div>`;
+  }
+}
+function startDownloads(){ refreshDownloads(); stopDownloads(); dlTimer = setInterval(refreshDownloads, 10000); }
+function stopDownloads(){ if (dlTimer){ clearInterval(dlTimer); dlTimer = null; } }
+document.getElementById("dlRefresh").onclick = refreshDownloads;
+const dlInput = document.getElementById("dlInput"), dlBtn = document.getElementById("dlBtn");
+async function submitDownload(){
+  const url = dlInput.value.trim();
+  if (!url){ toast("Вставь ссылку"); return; }
+  if (!/^https?:\/\//i.test(url)){ toast("Нужна ссылка, начинающаяся с http:// или https://"); return; }
+  dlBtn.disabled = true; dlBtn.textContent = "Отправляю…";
+  try{
+    await fetchJson(API + "/api/download", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ url }),
+    }, 15000);
+    dlInput.value = "";
+    dlNote.classList.remove("show");
+    toast("Загрузка запущена на сервере");
+    refreshDownloads();
+  }catch(e){
+    dlNote.classList.add("show");
+    toast("Сервер недоступен — нужен включённый Tailscale");
+  }finally{
+    dlBtn.disabled = false; dlBtn.textContent = "Скачать";
+  }
+}
+dlBtn.onclick = submitDownload;
+dlInput.addEventListener("keydown", e => { if (e.key === "Enter") submitDownload(); });
+
+/* ================= камеры дачи (каналы 2, 3, 4) ================= */
+const CAM_CHANNELS = [2, 3, 4];
+const camsGrid = document.getElementById("camsGrid");
+camsGrid.innerHTML = CAM_CHANNELS.map((ch, i) =>
+  `<div class="cam${i === 0 ? " main" : ""}" data-ch="${ch}">
+     <img class="stream" alt="">
+     <div class="ph">${icon("cam")}<span data-ph>Подключаюсь к камере…</span></div>
+     <div class="live" data-live>ОЖИДАНИЕ</div>
+     <div class="tag">Камера 0${ch} · дача</div>
+   </div>`).join("");
+let camsActive = false;
+const camRetry = {};
+function connectCam(el){
+  if (!camsActive) return;
+  const ch = el.dataset.ch;
+  const img = el.querySelector("img.stream");
+  el.querySelector("[data-ph]").textContent = "Подключаюсь к камере…";
+  el.querySelector("[data-live]").textContent = "ПОДКЛЮЧЕНИЕ";
+  img.onload = () => {
+    el.classList.add("streaming");
+    el.querySelector("[data-live]").textContent = "LIVE";
+  };
+  img.onerror = () => {
+    el.classList.remove("streaming");
+    el.querySelector("[data-live]").textContent = "НЕТ СИГНАЛА";
+    el.querySelector("[data-ph]").textContent =
+      "Нет сигнала. Проверь, что включён Tailscale, — повторю подключение сам.";
+    clearTimeout(camRetry[ch]);
+    camRetry[ch] = setTimeout(() => connectCam(el), 15000);
+  };
+  img.src = `${API}/cameras/api/cameras/${ch}/mjpeg?t=${Date.now()}`;
+}
+function startCameras(){
+  if (camsActive) return;
+  camsActive = true;
+  camsGrid.querySelectorAll(".cam").forEach(connectCam);
+}
+function stopCameras(){
+  if (!camsActive) return;
+  camsActive = false;
+  Object.values(camRetry).forEach(clearTimeout);
+  camsGrid.querySelectorAll(".cam").forEach(el => {
+    el.classList.remove("streaming");
+    const img = el.querySelector("img.stream");
+    img.onload = img.onerror = null;
+    img.removeAttribute("src");
+    el.querySelector("[data-live]").textContent = "ОЖИДАНИЕ";
+    el.querySelector("[data-ph]").textContent = "Подключаюсь к камере…";
+  });
 }
 
-function tick() {
-  const now = new Date();
-  document.getElementById("clock").textContent =
-    now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-  document.getElementById("date").textContent =
-    now.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
-  const h = now.getHours();
-  document.getElementById("greet").textContent =
-    h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
-}
-tick();
-setInterval(tick, 10000);
+/* ================= старт + автообновление панели ================= */
+const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
+requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "8";
+const VERSION = "9";
 setInterval(async () => {
-  try {
-    const res = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
+  try{
+    const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
     const html = await res.text();
     const m = html.match(/const VERSION = "([^"]+)"/);
     if (m && m[1] !== VERSION) location.reload();
-  } catch (e) { /* нет сети — попробуем позже */ }
+  }catch(e){ /* нет сети — попробуем позже */ }
 }, 60000);
 </script>
 </body>
