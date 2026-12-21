@@ -950,9 +950,19 @@ function renderDownloads(list){
     if (Number.isFinite(p) && p > 0 && p <= 1) p = p * 100;
     const hasBar = Number.isFinite(p) && p >= 0 && p <= 100;
     const pct = hasBar ? Math.round(p) : null;
+    const mb = Number(d.downloaded_mb), tot = Number(d.total_mb), spd = Number(d.speed_mbps);
+    let extra = "";
+    if (rawStatus === "downloading" || rawStatus === "queued"){
+      if (pct !== null && pct > 0 && pct < 100) extra = " · " + pct + "%";
+      if (Number.isFinite(mb) && mb > 0)
+        extra += " · " + (mb >= 1024 ? (mb/1024).toFixed(2) + " ГБ" : Math.round(mb) + " МБ")
+          + (Number.isFinite(tot) && tot > 0 ? " из " + (tot >= 1024 ? (tot/1024).toFixed(2) + " ГБ" : Math.round(tot) + " МБ") : "");
+      if (Number.isFinite(spd) && spd > 0)
+        extra += " · " + (spd >= 1 ? spd.toFixed(1) + " МБ/с" : Math.round(spd * 1024) + " КБ/с");
+    }
     return `<div class="dl-item">
       <div class="t">${esc(title)}</div>
-      <div class="s">${esc(status)}${pct !== null && pct < 100 ? " · " + pct + "%" : ""}</div>
+      <div class="s">${esc(status)}${extra}</div>
       ${hasBar ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </div>`;
   }).join("");
@@ -1134,7 +1144,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "19";
+const VERSION = "20";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
