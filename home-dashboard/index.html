@@ -177,6 +177,7 @@
   .dl-row input:focus{border-color:rgba(227,170,94,.55)}
   .dl-row button{background:var(--amber);color:#1d1407;border-radius:14px;font-size:15px;font-weight:700;padding:13px 20px;white-space:nowrap}
   .dl-row button:disabled{opacity:.55}
+  .dl-row button.dl-file-btn{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);padding:13px 14px}
   .api-note{display:none;font-size:13.5px;line-height:1.55;color:#e8b4a4;background:rgba(224,122,99,.09);
     border:1px solid rgba(224,122,99,.28);border-radius:14px;padding:11px 14px}
   .api-note.show{display:block}
@@ -470,8 +471,10 @@
         </div>
         <div class="card dl-form-card">
           <div class="dl-row">
-            <input id="dlInput" placeholder="Ссылка на YouTube или файл…" autocomplete="off" inputmode="url">
+            <input id="dlInput" placeholder="Ссылка, YouTube или magnet…" autocomplete="off">
             <button id="dlBtn">Скачать</button>
+            <button id="dlFileBtn" class="dl-file-btn" title="Загрузить .torrent файл">.torrent</button>
+            <input type="file" id="dlFile" accept=".torrent,application/x-bittorrent" hidden>
           </div>
           <div class="api-note" id="dlNote">Сервер недоступен. Для загрузок нужен включённый Tailscale на этом устройстве.</div>
         </div>
@@ -1005,7 +1008,7 @@ const dlInput = document.getElementById("dlInput"), dlBtn = document.getElementB
 async function submitDownload(){
   const url = dlInput.value.trim();
   if (!url){ toast("Вставь ссылку"); return; }
-  if (!/^https?:\/\//i.test(url)){ toast("Нужна ссылка, начинающаяся с http:// или https://"); return; }
+  if (!/^(https?:\/\/|magnet:)/i.test(url)){ toast("Нужна ссылка http(s) или magnet:"); return; }
   dlBtn.disabled = true; dlBtn.textContent = "Отправляю…";
   try{
     await fetchJson(API + "/api/download", {
@@ -1025,6 +1028,26 @@ async function submitDownload(){
   }
 }
 dlBtn.onclick = submitDownload;
+const dlFile = document.getElementById("dlFile"), dlFileBtn = document.getElementById("dlFileBtn");
+dlFileBtn.onclick = () => dlFile.click();
+dlFile.onchange = async () => {
+  const f = dlFile.files && dlFile.files[0];
+  dlFile.value = "";
+  if (!f) return;
+  dlFileBtn.disabled = true; dlFileBtn.textContent = "Отправляю…";
+  try{
+    const fd = new FormData(); fd.append("file", f);
+    await fetchJson(API + "/api/download/torrent", { method:"POST", body: fd }, 30000);
+    dlNote.classList.remove("show");
+    toast("Торрент запущен на сервере");
+    refreshDownloads();
+  }catch(e){
+    dlNote.classList.add("show");
+    toast("Не получилось отправить .torrent файл");
+  }finally{
+    dlFileBtn.disabled = false; dlFileBtn.textContent = ".torrent";
+  }
+};
 dlInput.addEventListener("keydown", e => { if (e.key === "Enter") submitDownload(); });
 
 /* ================= камеры дачи (каналы 2, 3, 4) ================= */
@@ -1162,7 +1185,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "23";
+const VERSION = "24";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
