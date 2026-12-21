@@ -161,14 +161,14 @@
 
   /* ---------- media ---------- */
   .media{display:grid;grid-template-columns:1fr 1.08fr;gap:16px}
-  .media-left{display:flex;flex-direction:column;gap:14px;min-height:0}
-  .media-links{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:0 0 auto}
-  .mlink{display:flex;flex-direction:column;gap:8px;min-height:118px;justify-content:center;transition:all .2s}
+  .media-left{display:flex;flex-direction:column;gap:10px;min-height:0}
+  .media-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 auto}
+  .mlink{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:0;padding:12px 16px;transition:all .2s}
   .mlink:active{transform:scale(.98)}
-  .mlink .ic{width:28px;height:28px;color:var(--amber)}
-  .mlink b{font-size:19px;font-weight:640}
-  .mlink span{font-size:13px;color:var(--muted);line-height:1.45}
-  .dl-form-card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .mlink .ic{width:22px;height:22px;color:var(--amber);flex:none}
+  .mlink b{font-size:16px;font-weight:640}
+  .mlink .desc{display:none}
+  .dl-form-card{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
   .dl-form-card h3{font-size:19px;font-weight:620}
   .dl-form-card p{color:var(--muted);font-size:14px;line-height:1.55}
   .dl-row{display:flex;gap:8px}
@@ -189,15 +189,20 @@
   .dl-item .s{color:var(--muted);font-size:13px;margin-top:3px}
   .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:9px;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:99px;background:var(--amber);transition:width .5s}
+  .dl-row{display:flex;align-items:center;gap:10px}
+  .dl-row .grow{flex:1;min-width:0}
+  .dl-btn{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .dl-btn:active{background:rgba(255,255,255,.14)}
   .dl-empty{color:var(--muted);font-size:15.5px;line-height:1.6;padding:14px 0}
-  .disk-card{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+  .disk-card{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;padding:11px 16px}
   .disk-card h3{font-size:17px;font-weight:620}
-  .disk-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;display:flex}
+  .disk-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;display:flex}
   .disk-bar i{display:block;height:100%;background:var(--amber);transition:width .6s}
   .disk-bar u{display:block;height:100%;background:rgba(255,255,255,.28);transition:width .6s;text-decoration:none}
   .disk-nums{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .disk-nums div{font-size:13px;color:var(--muted);line-height:1.5}
   .disk-nums b{display:block;font-size:16.5px;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+  .disk-line{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 
   /* ---------- cameras ---------- */
   /* сетка 2x2 как в Hik-Connect; ячейка 645x362 по замеру скриншота приложения.
@@ -459,27 +464,20 @@
           <a class="card mlink" href="https://homeserver.tail3b56f9.ts.net:8443/" target="_blank" rel="noopener">
             <span data-ic="play"></span><b>Открыть медиасервер</b><span class="desc">Фильмы и сериалы, работает и вне дома</span>
           </a>
-          <a class="card mlink" href="http://100.88.106.79:8080" target="_blank" rel="noopener">
+          <a class="card mlink" href="https://homeserver.tail3b56f9.ts.net:10000/" target="_blank" rel="noopener">
             <span data-ic="download"></span><b>qBittorrent</b><span class="desc">Торренты на домашнем сервере</span>
           </a>
         </div>
         <div class="card dl-form-card">
-          <h3>Скачать по ссылке</h3>
-          <p>Вставь ссылку на YouTube или прямую ссылку на файл — сервер скачает её в медиатеку Jellyfin.</p>
           <div class="dl-row">
-            <input id="dlInput" placeholder="https://…" autocomplete="off" inputmode="url">
+            <input id="dlInput" placeholder="Ссылка на YouTube или файл…" autocomplete="off" inputmode="url">
             <button id="dlBtn">Скачать</button>
           </div>
           <div class="api-note" id="dlNote">Сервер недоступен. Для загрузок нужен включённый Tailscale на этом устройстве.</div>
         </div>
         <div class="card disk-card">
-          <h3>Диск сервера</h3>
+          <div class="disk-line" id="diskLine">Диск сервера: …</div>
           <div class="disk-bar"><i id="diskMediaBar" style="width:0%"></i><u id="diskUsedBar" style="width:0%"></u></div>
-          <div class="disk-nums">
-            <div>Всего<b id="diskTotal">—</b></div>
-            <div>Медиафайлы<b id="diskMedia">—</b></div>
-            <div>Свободно<b id="diskFree2">—</b></div>
-          </div>
         </div>
       </div>
       <div class="card dl-list-card">
@@ -714,9 +712,7 @@ async function refreshStatus(){
     const fmtGb = v => Number.isFinite(v) ? (v >= 100 ? Math.round(v) : v.toFixed(1)) + " ГБ" : "—";
     document.getElementById("diskFree").textContent = fmtGb(free);
     const total = Number(st && st.disk_total_gb), media = Number(st && st.media_gb);
-    document.getElementById("diskTotal").textContent = fmtGb(total);
-    document.getElementById("diskMedia").textContent = fmtGb(media);
-    document.getElementById("diskFree2").textContent = fmtGb(free);
+    document.getElementById("diskLine").textContent = "Свободно " + fmtGb(free) + " из " + fmtGb(total);
     if (Number.isFinite(total) && total > 0){
       const mediaPct = Math.min(100, Math.max(0, (media || 0) / total * 100));
       const usedPct = Math.min(100 - mediaPct, Math.max(0, (total - free - (media || 0)) / total * 100));
@@ -935,37 +931,59 @@ let dlTimer = null;
 const DL_STATUS = {
   downloading:"скачивается", queued:"в очереди", pending:"в очереди",
   done:"готово", completed:"готово", finished:"готово",
-  error:"ошибка", failed:"ошибка", paused:"на паузе",
+  error:"ошибка", failed:"ошибка", paused:"на паузе", cancelled:"отменена",
 };
 function renderDownloads(list){
   if (!list.length){
     dlList.innerHTML = `<div class="dl-empty">Пока ничего не скачивается. Вставь ссылку слева — и загрузка появится здесь.</div>`;
     return;
   }
-  dlList.innerHTML = list.map(d => {
-    const title = d.title || d.name || d.url || "Без названия";
+  const fmtMb = v => v >= 1024 ? (v/1024).toFixed(2).replace(".",",") + " ГБ" : Math.round(v) + " МБ";
+  const fmtEta = sec => sec >= 3600 ? Math.floor(sec/3600) + " ч " + Math.round(sec%3600/60) + " мин"
+    : sec >= 60 ? Math.round(sec/60) + " мин" : Math.round(sec) + " с";
+  dlList.innerHTML = [...list].reverse().map(d => {
+    const rawTitle = d.title || d.name || d.url || "Без названия";
+    const title = rawTitle.length > 70 ? rawTitle.slice(0, 70) + "…" : rawTitle;
     const rawStatus = String(d.status || d.state || "").toLowerCase();
     const status = DL_STATUS[rawStatus] || d.status || d.state || "";
+    const mb = Number(d.downloaded_mb), tot = Number(d.total_mb), spd = Number(d.speed_mbps), eta = Number(d.eta_sec);
     let p = Number(d.progress ?? d.percent ?? d.percentage);
     if (Number.isFinite(p) && p > 0 && p <= 1) p = p * 100;
-    const hasBar = Number.isFinite(p) && p >= 0 && p <= 100;
-    const pct = hasBar ? Math.round(p) : null;
-    const mb = Number(d.downloaded_mb), tot = Number(d.total_mb), spd = Number(d.speed_mbps);
+    if ((!Number.isFinite(p) || p <= 0) && Number.isFinite(mb) && Number.isFinite(tot) && tot > 0) p = mb * 100 / tot;
+    const hasBar = Number.isFinite(p) && p >= 0 && p <= 100 && rawStatus !== "error";
+    const pct = hasBar ? Math.min(100, Math.round(p)) : null;
     let extra = "";
     if (rawStatus === "downloading" || rawStatus === "queued"){
-      if (pct !== null && pct > 0 && pct < 100) extra = " · " + pct + "%";
+      if (pct !== null) extra += " · " + pct + "%";
       if (Number.isFinite(mb) && mb > 0)
-        extra += " · " + (mb >= 1024 ? (mb/1024).toFixed(2) + " ГБ" : Math.round(mb) + " МБ")
-          + (Number.isFinite(tot) && tot > 0 ? " из " + (tot >= 1024 ? (tot/1024).toFixed(2) + " ГБ" : Math.round(tot) + " МБ") : "");
+        extra += " · " + fmtMb(mb) + (Number.isFinite(tot) && tot > 0 ? " из " + fmtMb(tot) : "");
       if (Number.isFinite(spd) && spd > 0)
-        extra += " · " + (spd >= 1 ? spd.toFixed(1) + " МБ/с" : Math.round(spd * 1024) + " КБ/с");
-    }
+        extra += " · " + (spd >= 1 ? spd.toFixed(1).replace(".",",") + " МБ/с" : Math.round(spd * 1024) + " КБ/с");
+      if (Number.isFinite(eta) && eta > 0) extra += " · осталось ~" + fmtEta(eta);
+    } else if (rawStatus === "done" && Number.isFinite(tot) && tot > 0) extra = " · " + fmtMb(tot);
+    else if (rawStatus === "error" && d.error) extra = " · " + String(d.error).slice(0, 60);
+    const active = rawStatus === "downloading" || rawStatus === "queued";
+    const btn = active
+      ? `<button class="dl-btn" data-dl-cancel="${esc(d.id)}">Отмена</button>`
+      : `<button class="dl-btn" data-dl-hide="${esc(d.id)}">Скрыть</button>`;
     return `<div class="dl-item">
-      <div class="t">${esc(title)}</div>
-      <div class="s">${esc(status)}${extra}</div>
+      <div class="dl-row"><div class="grow">
+        <div class="t">${esc(title)}</div>
+        <div class="s">${esc(status)}${esc(extra)}</div>
+      </div>${btn}</div>
       ${hasBar ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </div>`;
   }).join("");
+  dlList.querySelectorAll("[data-dl-cancel]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try{ await fetchJson(API + "/api/downloads/" + b.dataset.dlCancel + "/cancel", {method:"POST"}, 15000); }catch(e){}
+    refreshDownloads();
+  });
+  dlList.querySelectorAll("[data-dl-hide]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try{ await fetchJson(API + "/api/downloads/" + b.dataset.dlHide, {method:"DELETE"}, 15000); }catch(e){}
+    refreshDownloads();
+  });
 }
 async function refreshDownloads(){
   try{
@@ -980,7 +998,7 @@ async function refreshDownloads(){
     dlList.innerHTML = `<div class="dl-empty">Не могу получить список загрузок: сервер недоступен. Проверь, что включён Tailscale.</div>`;
   }
 }
-function startDownloads(){ refreshDownloads(); stopDownloads(); dlTimer = setInterval(refreshDownloads, 10000); }
+function startDownloads(){ refreshDownloads(); stopDownloads(); dlTimer = setInterval(refreshDownloads, 5000); }
 function stopDownloads(){ if (dlTimer){ clearInterval(dlTimer); dlTimer = null; } }
 document.getElementById("dlRefresh").onclick = refreshDownloads;
 const dlInput = document.getElementById("dlInput"), dlBtn = document.getElementById("dlBtn");
@@ -1144,7 +1162,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "20";
+const VERSION = "22";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
