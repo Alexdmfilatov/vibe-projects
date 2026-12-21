@@ -954,13 +954,18 @@ function renderDownloads(list){
     const status = DL_STATUS[rawStatus] || d.status || d.state || "";
     const mb = Number(d.downloaded_mb), tot = Number(d.total_mb), spd = Number(d.speed_mbps), eta = Number(d.eta_sec);
     let p = Number(d.progress ?? d.percent ?? d.percentage);
-    if (Number.isFinite(p) && p > 0 && p <= 1) p = p * 100;
-    if ((!Number.isFinite(p) || p <= 0) && Number.isFinite(mb) && Number.isFinite(tot) && tot > 0) p = mb * 100 / tot;
+    // hub отдаёт progress уже в процентах (0..100), а не долей (0..1).
+    // Когда известны оба размера, считаем сами — так цифра и полоса
+    // всегда совпадают с «скачано из общего».
+    if (Number.isFinite(mb) && Number.isFinite(tot) && tot > 0) p = mb * 100 / tot;
     const hasBar = Number.isFinite(p) && p >= 0 && p <= 100 && rawStatus !== "error";
-    const pct = hasBar ? Math.min(100, Math.round(p)) : null;
+    const pct = hasBar ? Math.min(100, p) : null;
+    const pctText = pct === null ? null
+      : pct < 10 ? pct.toFixed(1).replace(".", ",")
+      : String(Math.round(pct));
     let extra = "";
     if (rawStatus === "downloading" || rawStatus === "queued"){
-      if (pct !== null) extra += " · " + pct + "%";
+      if (pctText !== null) extra += " · " + pctText + "%";
       if (Number.isFinite(mb) && mb > 0)
         extra += " · " + fmtMb(mb) + (Number.isFinite(tot) && tot > 0 ? " из " + fmtMb(tot) : "");
       if (Number.isFinite(spd) && spd > 0)
@@ -977,7 +982,7 @@ function renderDownloads(list){
         <div class="t">${esc(title)}</div>
         <div class="s">${esc(status)}${esc(extra)}</div>
       </div>${btn}</div>
-      ${hasBar ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
+      ${hasBar ? `<div class="bar"><i style="width:${pct.toFixed(2)}%"></i></div>` : ""}
     </div>`;
   }).join("");
   dlList.querySelectorAll("[data-dl-cancel]").forEach(b => b.onclick = async () => {
@@ -1188,7 +1193,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "25";
+const VERSION = "26";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
