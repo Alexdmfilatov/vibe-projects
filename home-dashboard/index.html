@@ -177,7 +177,10 @@
   .dl-row input:focus{border-color:rgba(227,170,94,.55)}
   .dl-row button{background:var(--amber);color:#1d1407;border-radius:14px;font-size:15px;font-weight:700;padding:13px 20px;white-space:nowrap}
   .dl-row button:disabled{opacity:.55}
-  .dl-row button.dl-file-btn{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);padding:13px 14px}
+  .dl-row button.dl-file-btn{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);padding:13px 10px}
+  .dl-form-card .dl-row button{padding:13px 14px}
+  .dl-form-card .dl-row button.dl-file-btn{padding:13px 10px}
+  .dl-list .dl-btn{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:500}
   .api-note{display:none;font-size:13.5px;line-height:1.55;color:#e8b4a4;background:rgba(224,122,99,.09);
     border:1px solid rgba(224,122,99,.28);border-radius:14px;padding:11px 14px}
   .api-note.show{display:block}
@@ -1185,7 +1188,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "24";
+const VERSION = "25";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
