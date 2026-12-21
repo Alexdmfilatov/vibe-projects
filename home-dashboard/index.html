@@ -477,7 +477,7 @@
             <input id="dlInput" placeholder="Ссылка, YouTube или magnet…" autocomplete="off">
             <button id="dlBtn">Скачать</button>
             <button id="dlFileBtn" class="dl-file-btn" title="Загрузить .torrent файл">.torrent</button>
-            <input type="file" id="dlFile" accept=".torrent,application/x-bittorrent" hidden>
+            <input type="file" id="dlFile" hidden>
           </div>
           <div class="api-note" id="dlNote">Сервер недоступен. Для загрузок нужен включённый Tailscale на этом устройстве.</div>
         </div>
@@ -1193,7 +1193,7 @@ showChrome();
 const startIdx = Math.max(0, PAGES.findIndex(p => p.id === location.hash.slice(1)));
 requestAnimationFrame(() => { goTo(startIdx, true); syncNav(); });
 
-const VERSION = "26";
+const VERSION = "27";
 setInterval(async () => {
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
